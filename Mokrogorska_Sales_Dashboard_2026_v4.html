@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mokrogorska — Sales Dashboard 2026 · v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg-2: #131316;
+    --bg-3: #1c1c20;
+    --bg-4: #24242a;
+    --line: #2a2a30;
+    --line-2: #3a3a42;
+    --text: #e8e8ea;
+    --text-2: #a4a4ac;
+    --text-3: #6a6a72;
+    --accent: #d4a574;
+    --accent-2: #e8c598;
+    --good: #7fb573;
+    --bad: #d97a7a;
+    --warn: #d4a574;
+    --info: #6b9bd1;
+    --c1: #d4a574;
+    --c2: #6b9bd1;
+    --c3: #a37cc2;
+    --c4: #7fb573;
+    --c5: #d97a7a;
+    --c6: #6a6a72;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01","cv11";
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.02em; }
+  .num { font-family: 'JetBrains Mono', monospace; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 24px 32px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 10, 11, 0.92);
+    backdrop-filter: blur(12px);
+  }
+  .brand-mark {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .version-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--accent);
+    color: #1a0e00;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border-radius: 2px;
+    margin-left: 8px;
+  }
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    flex-wrap: wrap;
+  }
+  .meta-row b { color: var(--text-2); font-weight: 600; }
+
+  main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  h2.section {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 64px 0 8px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  h2.section .num {
+    font-size: 12px;
+    color: var(--text-3);
+    letter-spacing: 0.2em;
+    font-weight: 500;
+  }
+  .section-intro {
+    color: var(--text-2);
+    font-size: 14px;
+    margin-bottom: 24px;
+    max-width: 1100px;
+    line-height: 1.65;
+  }
+  .section-intro b { color: var(--text); }
+
+  h3.sub {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    margin: 24px 0 12px 0;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .stat.alt::before { background: var(--info); }
+  .stat.warn::before { background: var(--warn); }
+  .stat.good::before { background: var(--good); }
+  .stat.bad::before { background: var(--bad); }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-3);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .stat-value {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stat-sub b { color: var(--text-2); font-weight: 600; }
+  .stat-delta {
+    display: inline-block;
+    font-size: 11px;
+    margin-top: 6px;
+    padding: 2px 8px;
+    background: var(--bg-3);
+    border-radius: 2px;
+  }
+  .stat-delta.pos { color: var(--good); }
+  .stat-delta.neg { color: var(--bad); }
+
+  .row {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .row.r-2 { grid-template-columns: 1fr 1fr; }
+  .row.r-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row.r-2-1 { grid-template-columns: 2fr 1fr; }
+  .row.r-1-2 { grid-template-columns: 1fr 2fr; }
+
+  .panel {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+  }
+  .panel-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+    margin-bottom: 16px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--bg-3);
+    border-radius: 2px;
+    color: var(--text-2);
+  }
+
+  .chart-box {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 20px;
+    height: 360px;
+    position: relative;
+  }
+  .chart-box.tall { height: 420px; }
+  .chart-box.short { height: 280px; }
+  .chart-box canvas { max-height: 100% !important; }
+
+  .note {
+    background: var(--bg-2);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.65;
+    margin: 24px 0;
+  }
+  .note b { color: var(--text); }
+  .note.warn { border-left-color: var(--bad); }
+  .note.good { border-left-color: var(--good); }
+  .note.info { border-left-color: var(--info); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--bg-3);
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+  }
+  th.r, td.r { text-align: right; }
+  th.c, td.c { text-align: center; }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+  tr:hover td { background: var(--bg-3); }
+  tr.archive td { color: var(--text-3); font-style: italic; }
+  td.label { color: var(--text); font-weight: 500; }
+  td.muted { color: var(--text-3); }
+
+  .table-box {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .table-box.scroll-y {
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .progress {
+    height: 6px;
+    background: var(--bg-3);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .progress-fill.good { background: var(--good); }
+  .progress-fill.warn { background: var(--warn); }
+  .progress-fill.bad { background: var(--bad); }
+
+  .heatmap { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .heatmap th {
+    background: transparent;
+    color: var(--text-3);
+    font-weight: 600;
+    text-align: center;
+    padding: 8px 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .heatmap th.row-h { text-align: left; padding-left: 0; }
+  .heatmap td {
+    padding: 8px 4px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .heatmap td.row-l {
+    text-align: left;
+    padding-left: 0;
+    padding-right: 12px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+  }
+  .hm-cell {
+    display: inline-block;
+    min-width: 60px;
+    padding: 6px 10px;
+    border-radius: 1px;
+    font-weight: 600;
+  }
+
+  .funnel { display: flex; flex-direction: column; gap: 4px; }
+  .funnel-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    height: 60px;
+    padding: 8px 16px;
+    background: var(--bg-3);
+    border-left: 3px solid var(--accent);
+  }
+  .funnel-row .label {
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .funnel-row .label small { color: var(--text-3); font-size: 11px; }
+  .funnel-row .vals {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+  }
+  .funnel-row .v-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .funnel-row .v-count {
+    color: var(--text-3);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .seller-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .seller-card {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 18px 22px;
+    border-left: 3px solid var(--accent);
+  }
+  .seller-card.archive { border-left-color: var(--text-3); opacity: 0.7; }
+  .seller-card.lead-card { border-left-color: var(--good); }
+  .seller-card .seller-name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .seller-card .lead-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    background: rgba(127,181,115,0.15);
+    color: var(--good);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 1px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .seller-card .seller-meta {
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .seller-card .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .seller-card .stats-row .s-block {
+    border-left: 1px solid var(--line);
+    padding-left: 10px;
+  }
+  .seller-card .stats-row .s-block:first-child { border-left: none; padding-left: 0; }
+  .seller-card .s-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .seller-card .s-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .seller-card .s-sub {
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .seller-card .recommendations {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+  .seller-card .rec-item {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+    padding-left: 12px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .seller-card .rec-item::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  .seller-card .rec-item.good::before { color: var(--good); }
+  .seller-card .rec-item.warn::before { color: var(--warn); }
+  .seller-card .rec-item.bad::before { color: var(--bad); }
+  .seller-card .rec-item.info::before { color: var(--info); }
+
+  .quarters-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .qcard {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 16px 18px;
+    border-top: 3px solid var(--info);
+    position: relative;
+  }
+  .qcard.q-current { border-top-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .qcard.q-done { border-top-color: var(--good); }
+  .qcard.q-risk { border-top-color: var(--bad); }
+  .qcard.q-warn { border-top-color: var(--warn); }
+  .qcard .q-name {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .qcard .q-status {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .qcard .q-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .qcard .q-line:first-of-type { border-top: none; }
+  .qcard .q-line .lab { color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; }
+  .qcard .q-line .val { font-family: 'JetBrains Mono', monospace; color: var(--text); font-weight: 600; }
+  .qcard .q-line .val.pos { color: var(--good); }
+  .qcard .q-line .val.neg { color: var(--bad); }
+  .qcard .q-bar {
+    height: 6px;
+    background: var(--bg-3);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-top: 12px;
+    display: flex;
+  }
+  .qcard .q-bar > span {
+    height: 100%;
+    display: block;
+  }
+
+  .reco-block {
+    background: linear-gradient(135deg, var(--bg-2) 0%, var(--bg-3) 100%);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin: 16px 0;
+  }
+  .reco-block h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .reco-block .lead-info {
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .reco-block .lead-info b { color: var(--text-2); }
+  .reco-block ul { list-style: none; }
+  .reco-block li {
+    padding: 8px 0 8px 24px;
+    position: relative;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .reco-block li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 10px;
+    top: 12px;
+  }
+  .reco-block li b { color: var(--text); }
+
+  .churn-card {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    border-left: 3px solid var(--info);
+  }
+  .churn-card.urgent { border-left-color: var(--bad); }
+  .churn-card .churn-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .churn-card .churn-name {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 360px;
+  }
+  .churn-card .churn-rev {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .churn-card .churn-detail {
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 64px;
+    padding: 32px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+  footer b { color: var(--text-2); }
+
+  .toc {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .toc-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-3);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .toc ul {
+    list-style: none;
+    columns: 3;
+    column-gap: 32px;
+  }
+  .toc li {
+    padding: 4px 0;
+    font-size: 13px;
+    break-inside: avoid;
+  }
+  .toc a {
+    color: var(--text-2);
+    text-decoration: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .toc a:hover { color: var(--accent); }
+  .toc .toc-num {
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--bg-3);
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 1px;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .pill.good { background: rgba(127,181,115,0.15); color: var(--good); }
+  .pill.bad { background: rgba(217,122,122,0.15); color: var(--bad); }
+  .pill.warn { background: rgba(212,165,116,0.15); color: var(--accent); }
+  .pill.info { background: rgba(107,155,209,0.15); color: var(--info); }
+
+  @media (max-width: 1100px) {
+    .hero { grid-template-columns: repeat(2, 1fr); }
+    .row.r-2, .row.r-3, .row.r-2-1, .row.r-1-2 { grid-template-columns: 1fr; }
+    .seller-grid { grid-template-columns: 1fr; }
+    .quarters-strip { grid-template-columns: repeat(2, 1fr); }
+    .toc ul { columns: 2; }
+    main { padding: 20px; }
+    h2.section { font-size: 22px; }
+  }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-mark">Mokrogorska Sales Intelligence<span class="version-badge">v4</span></div>
+    <div class="brand-sub">Integrisani Dashboard · Fokus 2026</div>
+  </div>
+  <div class="meta-row">
+    <span>Datum izveštaja <b>29.04.2026</b></span>
+    <span>Izvor <b>Odoo CRM + Sales + Master pregled</b></span>
+    <span>Period <b>2026</b> · Trenutni kvartal <b>Q2</b></span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <div class="toc-title">Sadržaj</div>
+  <ul>
+    <li><a href="#sec-summary"><span>Izvršni rezime</span><span class="toc-num">00</span></a></li>
+    <li><a href="#sec-plan-vs-acc"><span>Plan vs ACC po potrebi</span><span class="toc-num">01</span></a></li>
+    <li><a href="#sec-quarters"><span>Kvartalni puls (sale + ponude)</span><span class="toc-num">02</span></a></li>
+    <li><a href="#sec-month"><span>Mesečni profil 2026</span><span class="toc-num">03</span></a></li>
+    <li><a href="#sec-funnels"><span>Tri toka — Sales · CRM · Reaktivacija</span><span class="toc-num">04</span></a></li>
+    <li><a href="#sec-pipeline-q"><span>Pipeline po kvartalu × potrebi</span><span class="toc-num">05</span></a></li>
+    <li><a href="#sec-services"><span>Servisne linije — pregled</span><span class="toc-num">P.01</span></a></li>
+    <li><a href="#sec-services-reco"><span>Preporuke za vođe linija</span><span class="toc-num">P.02</span></a></li>
+    <li><a href="#sec-history"><span>Istorijski prihod 2023–2026</span><span class="toc-num">T.01</span></a></li>
+    <li><a href="#sec-trend"><span>Trend kreiranja prilika</span><span class="toc-num">T.02</span></a></li>
+    <li><a href="#sec-sellers"><span>Prodavci 2026</span><span class="toc-num">S.01</span></a></li>
+    <li><a href="#sec-seller-pulse"><span>Puls i preporuke po prodavcu</span><span class="toc-num">S.02</span></a></li>
+    <li><a href="#sec-seller-heatmap"><span>Prodavac × Potreba</span><span class="toc-num">S.03</span></a></li>
+    <li><a href="#sec-seller-archive"><span>Arhiva i ostalo</span><span class="toc-num">S.04</span></a></li>
+    <li><a href="#sec-customers-top"><span>Top kupci 2026</span><span class="toc-num">K.01</span></a></li>
+    <li><a href="#sec-customers-repeat"><span>Repeat vs Novi kupci</span><span class="toc-num">K.02</span></a></li>
+    <li><a href="#sec-channels"><span>Kanali (Izvor) 2026</span><span class="toc-num">K.03</span></a></li>
+    <li><a href="#sec-reactivation"><span>Reaktivacija prošlogodišnjih kupaca</span><span class="toc-num">R.01</span></a></li>
+    <li><a href="#sec-recommendations"><span>Završne preporuke</span><span class="toc-num">99</span></a></li>
+  </ul>
+</div>
+
+<h2 class="section" id="sec-summary">Izvršni rezime <span class="num">00</span></h2>
+<div class="section-intro" id="summary-intro">—</div>
+
+<div class="hero">
+  <div class="stat">
+    <div class="stat-label">Ugovoreno (ACC) 2026 · Backlog</div>
+    <div class="stat-value mono" id="h-ugovoreno">—</div>
+    <div class="stat-sub"><span id="h-orders">—</span> naloga · <span id="h-customers">—</span> kupaca</div>
+    <div class="stat-delta" id="h-ugovoreno-delta"></div>
+  </div>
+  <div class="stat good">
+    <div class="stat-label">Fakturisano (do danas)</div>
+    <div class="stat-value mono" id="h-fakturisano">—</div>
+    <div class="stat-sub"><span id="h-fakturisano-pct">—</span> od ugovorenog</div>
+  </div>
+  <div class="stat alt">
+    <div class="stat-label">U ponudi (sent + draft)</div>
+    <div class="stat-value mono" id="h-ponude-total">—</div>
+    <div class="stat-sub"><span id="h-ponude-breakdown">—</span></div>
+  </div>
+  <div class="stat warn">
+    <div class="stat-label">Reaktivacija — 2025 izgubljeni</div>
+    <div class="stat-value mono" id="h-churn">—</div>
+    <div class="stat-sub"><span id="h-churn-count">—</span> kupaca <i>(targetabilno)</i></div>
+  </div>
+</div>
+
+<div class="note" id="data-note">
+  <b>Napomene o podacima v4.</b> Brojke su u <b>RSD</b>, EUR konvertovan po kursu 117 RSD/EUR (usklađeno sa master pregledom — diskrepancija manja od 1M). <b>Ugovoreno (ACC)</b> = SOL <i>status=sale</i>; <b>Fakturisano</b> = Invoiced Amount; <b>U ponudi</b> = SOL <i>status=sent</i> + <i>status=draft</i> (oba su legitimne ponude u radu — draft = u izradi pre slanja, sent = poslata klijentu); <b>Pipeline</b> = ugovoreno + ponude; <b>CRM-only Pipeline</b> = aktivne CRM prilike bez Sales naloga. <span id="data-discrepancy"></span>
+</div>
+
+<h2 class="section" id="sec-plan-vs-acc">Plan vs ACC po potrebi <span class="num">01</span></h2>
+<div class="section-intro">Poređenje plana 2026, prošlogodišnjeg ostvarenja (PY 2025 = <b>242,4M RSD</b>) i trenutnog ugovorenog (ACC) po servisnoj liniji.</div>
+<div class="row r-2">
+  <div class="chart-box tall"><div class="panel-title">PY 2025 · Plan 2026 · ACC 2026 (RSD)</div><canvas id="ch-plan-vs-acc"></canvas></div>
+  <div class="chart-box tall"><div class="panel-title">Učešće ACC 2026 po potrebi</div><canvas id="ch-acc-share"></canvas></div>
+</div>
+<div id="plan-vs-acc-table-wrap"></div>
+
+<h2 class="section" id="sec-quarters">Kvartalni puls <span class="num">02</span></h2>
+<div class="section-intro">Kvartali se mere po datumu izvršenja iz SOL-a. <b>Pipeline = sale + ponude (sent + draft)</b>. Q1 zaključen, Q2 (tekući) ima dobar pipeline. Q3 i Q4 su rizik.</div>
+<div class="quarters-strip" id="quarters-strip"></div>
+<div class="row r-2">
+  <div class="chart-box tall"><div class="panel-title">ACC vs Ponude vs Plan po kvartalu</div><canvas id="ch-quarters"></canvas></div>
+  <div class="chart-box tall"><div class="panel-title">Pipeline pokrivenost plana po kvartalu</div><canvas id="ch-quarters-cov"></canvas></div>
+</div>
+<div class="note warn" id="q-warning"></div>
+
+<h2 class="section" id="sec-month">Mesečni profil 2026 <span class="num">03</span></h2>
+<div class="section-intro">Ostvareno (ugovoreno + fakturisano) i otvorene ponude po mesecu izvršenja.</div>
+<div class="row">
+  <div class="chart-box tall"><div class="panel-title">Mesečni puls — Ugovoreno · Ponude · Fakturisano</div><canvas id="ch-month"></canvas></div>
+</div>
+
+<h2 class="section" id="sec-funnels">Tri toka — Sales · CRM · Reaktivacija <span class="num">04</span></h2>
+<div class="section-intro">
+  <b>Sales tok</b> (SOL): formalni dokumenti — sale, sent i draft čine pipeline; cancel arhiva.<br>
+  <b>CRM tok</b> (CRM bez SO): aktivne prilike po starosti — sveže (&lt;60d), za reaktivaciju (60–180d), za čišćenje (&gt;180d).<br>
+  <b>Reaktivacija</b>: prošlogodišnji klijenti koje nemamo u 2026 — širi levak koji se ne može direktno kvantifikovati.
+</div>
+<div class="row r-3">
+  <div>
+    <h3 class="sub">A · Sales tok (SOL) 2026</h3>
+    <div class="funnel" id="sales-funnel"></div>
+  </div>
+  <div>
+    <h3 class="sub">B · CRM tok 2026 (po starosti)</h3>
+    <div class="funnel" id="crm-funnel"></div>
+  </div>
+  <div>
+    <h3 class="sub">C · Reaktivacijski potencijal</h3>
+    <div class="funnel" id="reactivation-funnel"></div>
+  </div>
+</div>
+
+<h2 class="section" id="sec-pipeline-q">Pipeline po kvartalu × potrebi <span class="num">05</span></h2>
+<div class="section-intro">Sales pipeline (sale + ponude) raspoređen po kvartalu izvršenja i servisnoj liniji.</div>
+<div class="row">
+  <div class="chart-box tall"><div class="panel-title">Pipeline (sale + ponude) — kvartal × servisna linija</div><canvas id="ch-pipe-q-line"></canvas></div>
+</div>
+<div id="pipe-by-q-line-tables"></div>
+
+<h2 class="section" id="sec-services">Servisne linije 2026 — pregled <span class="num">P.01</span></h2>
+<div class="section-intro">Pregled po liniji — gde si po planu, vs PY.</div>
+<div id="service-lines-detail"></div>
+
+<h2 class="section" id="sec-services-reco">Preporuke za vođe linija <span class="num">P.02</span></h2>
+<div class="section-intro">Specijalizovane preporuke po servisnoj liniji, sa naznačenim vodećim prodavcem (po sajtu Mokrogorske).</div>
+<div id="service-recos"></div>
+
+<h2 class="section" id="sec-history">Istorijski prihod 2023–2026 <span class="num">T.01</span></h2>
+<div class="section-intro">Trogodišnji trend ugovorenog prihoda po servisnoj liniji.</div>
+<div class="row">
+  <div class="chart-box tall"><div class="panel-title">Godišnji ugovoreni prihod po servisnoj liniji (RSD)</div><canvas id="ch-history"></canvas></div>
+</div>
+
+<h2 class="section" id="sec-trend">Trend kreiranja prilika <span class="num">T.02</span></h2>
+<div class="section-intro">Volumen novih CRM prilika po mesecu.</div>
+<div class="row">
+  <div class="chart-box tall"><div class="panel-title">Mesečni broj novih CRM prilika</div><canvas id="ch-trend"></canvas></div>
+</div>
+
+<h2 class="section" id="sec-sellers">Prodavci 2026 <span class="num">S.01</span></h2>
+<div class="section-intro">Aktivni prodavci sa rezultatima u 2026. <b>Đuričić, Trivić</b> u arhivi (S.04). <b>Ana Karadžić, Katarina Bratić</b> isključene. Vođe linija prema sajtu Mokrogorske: Razvoj biznisa → <b>Nemanja Gavrilović</b>, Razvoj karijere → <b>Vladimir Vučković</b>, Razvoj veština → <b>Milenko Andrić</b>, Poslovno povezivanje + Povezivanje timova → <b>Orion Zurovac</b>.</div>
+<div class="row">
+  <div class="chart-box tall"><div class="panel-title">Pipeline po prodavcu (Ugovoreno + Ponude)</div><canvas id="ch-sellers"></canvas></div>
+</div>
+<div id="sellers-table-wrap"></div>
+
+<h2 class="section" id="sec-seller-pulse">Puls i preporuke po prodavcu <span class="num">S.02</span></h2>
+<div class="section-intro">Po svakom aktivnom prodavcu: ponude (sent vs draft), stale, koncentracija, fakturisanost, cancel rate i konkretne preporuke.</div>
+<div class="seller-grid" id="seller-pulse-grid"></div>
+
+<h2 class="section" id="sec-seller-heatmap">Prodavac × Potreba — heatmapa <span class="num">S.03</span></h2>
+<div class="section-intro">Distribucija ugovorenog 2026 — ko je specijalista, ko generalista.</div>
+<div class="table-box" id="heatmap-wrap"></div>
+
+<h2 class="section" id="sec-seller-archive">Arhiva i ostalo <span class="num">S.04</span></h2>
+<div class="section-intro">Prodavci van trenutnog tima sa aktivnošću 2026, isključeni iz aktivnog prikaza, i nalozi bez dodeljenog prodavca.</div>
+<div id="archive-table-wrap"></div>
+
+<h2 class="section" id="sec-customers-top">Top kupci 2026 <span class="num">K.01</span></h2>
+<div class="section-intro">Top 30 kupaca po ugovorenom prihodu 2026.</div>
+<div id="top-customers-wrap"></div>
+
+<h2 class="section" id="sec-customers-repeat">Repeat vs Novi kupci <span class="num">K.02</span></h2>
+<div class="section-intro">Koliki deo prihoda dolazi od kupaca koji su već poslovali sa Mokrogorskom.</div>
+<div class="row r-2">
+  <div class="chart-box short"><div class="panel-title">Broj kupaca</div><canvas id="ch-repeat-count"></canvas></div>
+  <div class="chart-box short"><div class="panel-title">Prihod (RSD)</div><canvas id="ch-repeat-rev"></canvas></div>
+</div>
+
+<h2 class="section" id="sec-channels">Kanali (Izvor) 2026 <span class="num">K.03</span></h2>
+<div class="section-intro">Po izvoru prilike: koliko prilika ulazi, koliko se osvaja, win rate.</div>
+<div id="channels-wrap"></div>
+
+<h2 class="section" id="sec-reactivation">Reaktivacija prošlogodišnjih kupaca <span class="num">R.01</span></h2>
+<div class="section-intro">Klijenti koji su poslovali u 2024 i/ili 2025 ali još nemaju ugovor u 2026 — najveći adresabilni izvor pipeline-a za H2.</div>
+<div class="row r-3">
+  <div class="stat bad">
+    <div class="stat-label">Lojalni (2024 + 2025) bez 2026</div>
+    <div class="stat-value mono" id="h-churn-loyal">—</div>
+    <div class="stat-sub"><span id="h-churn-loyal-count">—</span> kupaca · 2025 prihod</div>
+  </div>
+  <div class="stat warn">
+    <div class="stat-label">Samo 2025</div>
+    <div class="stat-value mono" id="h-churn-25">—</div>
+    <div class="stat-sub"><span id="h-churn-25-count">—</span> kupaca · 2025 prihod</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Samo 2024 (već churn 2025)</div>
+    <div class="stat-value mono" id="h-churn-24">—</div>
+    <div class="stat-sub"><span id="h-churn-24-count">—</span> kupaca · 2024 prihod</div>
+  </div>
+</div>
+<h3 class="sub">Top 25 lojalnih kupaca (2024 + 2025) bez 2026 — prioritet 1</h3>
+<div id="churn-loyal-table"></div>
+<h3 class="sub">Top 25 kupaca samo iz 2025 bez 2026 — prioritet 2</h3>
+<div id="churn-25-table"></div>
+
+<h2 class="section" id="sec-recommendations">Završne preporuke <span class="num">99</span></h2>
+<div id="final-recos"></div>
+
+</main>
+
+<footer>
+  <b>Mokrogorska Business School</b> · Sales Intelligence Dashboard v4 · Confidential · Internal Use Only<br>
+  Generated 29.04.2026 · Sources: Odoo (CRM, Sales, Master pregled)
+</footer>
+
+
+<script>
+const D = {"meta": {"report_date": "2026-04-29T00:00:00", "sol_rows": 12842, "crm_rows": 3555, "archived_sellers": ["Stefan Đuričić", "Nikolina Trivić"], "excluded_sellers": ["Ana Karadžić", "Katarina Bratić"], "line_leads": {"RAZVOJ BIZNISA": "Nemanja Gavrilović", "RAZVOJ KARIJERE": "Vladimir Vučković", "RAZVOJ VEŠTINA": "Milenko Andrić", "POSLOVNO POVEZIVANJE": "Orion Zurovac", "POVEZIVANJE TIMOVA": "Orion Zurovac"}, "eur_to_rsd": 117, "current_quarter": 2, "version": "v4"}, "master": {"PY_2025_basic": 242391000, "PY_2025_seats": 2397, "PLAN_2026_basic": 270328284, "PLAN_2026_seats": 1703, "ACC_2026_basic_master": 154807820, "ACC_2026_seats_master": 1578.5, "EUR_TO_RSD": 117, "Q1_2026_PY": 47858417, "Q1_2026_PLAN": 53746473, "Q1_2026_ACC": 50936424, "Q2_2026_PY": 74126000, "Q2_2026_PLAN": 81636517, "Q2_2026_ACC": 62041281, "Q3_2026_PY": 44554000, "Q3_2026_PLAN": 52829765, "Q3_2026_ACC": 18938144, "Q4_2026_PY": 75608000, "Q4_2026_PLAN": 82115529, "Q4_2026_ACC": 22891972, "lines": {"RAZVOJ VEŠTINA": {"PY": 50224233, "PLAN": 56388150, "ACC": 25699686}, "RAZVOJ KARIJERE": {"PY": 55392682, "PLAN": 66018284, "ACC": 44702198}, "POSLOVNO POVEZIVANJE": {"PY": 49600239, "PLAN": 49775000, "ACC": 28831976}, "POVEZIVANJE TIMOVA": {"PY": 11362630, "PLAN": 12150000, "ACC": 7762250}, "RAZVOJ BIZNISA": {"PY": 66181376, "PLAN": 85996850, "ACC": 47811709}}}, "hero": {"ugovoreno_acc": 154896220.0, "fakturisano": 64001209.32000001, "ponude_total": 32822378.0, "pipeline_total": 187718598.0, "pipeline_crm_only": 269053444.75, "crm_active_count": 746, "lines_2026": 1077, "eur_share": 18188725.229999997, "sent_amount": 27722678.0, "draft_amount": 5099700.0, "sent_count": 116, "draft_count": 27, "orders_count": 511, "customers_count": 431, "avg_order_value": 303123.7181996086, "eur_share_pct": 0.1174252362646422}, "plan_vs_acc": [{"line": "RAZVOJ BIZNISA", "py": 66181376, "plan": 85996850, "acc": 47811709, "gap": 38185141, "pct_of_plan": 0.5559704686857716}, {"line": "RAZVOJ KARIJERE", "py": 55392682, "plan": 66018284, "acc": 44702198, "gap": 21316086, "pct_of_plan": 0.6771184479742006}, {"line": "RAZVOJ VEŠTINA", "py": 50224233, "plan": 56388150, "acc": 25699686, "gap": 30688464, "pct_of_plan": 0.45576395040447326}, {"line": "POSLOVNO POVEZIVANJE", "py": 49600239, "plan": 49775000, "acc": 28831976, "gap": 20943024, "pct_of_plan": 0.5792461275740833}, {"line": "POVEZIVANJE TIMOVA", "py": 11362630, "plan": 12150000, "acc": 7762250, "gap": 4387750, "pct_of_plan": 0.6388683127572017}], "month_profile": {"1": {"ugovoreno": 2200545.63, "fakturisano": 2521112.26, "ponude_total": 0, "lines": 15}, "2": {"ugovoreno": 20886160.59, "fakturisano": 22232930.509999998, "ponude_total": 0, "lines": 109}, "3": {"ugovoreno": 27849717.32, "fakturisano": 32149826.55, "ponude_total": 50400.0, "lines": 236}, "4": {"ugovoreno": 15850937.84, "fakturisano": 6812220.0, "ponude_total": 1747500.0, "lines": 94}, "5": {"ugovoreno": 22067915.59, "fakturisano": 0.0, "ponude_total": 6144912.0, "lines": 113}, "6": {"ugovoreno": 24121427.44, "fakturisano": 0.0, "ponude_total": 5962462.0, "lines": 181}, "7": {"ugovoreno": 1148613.84, "fakturisano": 0.0, "ponude_total": 4429242.0, "lines": 7}, "8": {"ugovoreno": 622353.0, "fakturisano": 0.0, "ponude_total": 2008262.0, "lines": 5}, "9": {"ugovoreno": 17160577.0, "fakturisano": 285120.0, "ponude_total": 3079700.0, "lines": 126}, "10": {"ugovoreno": 7306150.0, "fakturisano": 0.0, "ponude_total": 4462700.0, "lines": 36}, "11": {"ugovoreno": 9007477.75, "fakturisano": 0.0, "ponude_total": 2804600.0, "lines": 53}, "12": {"ugovoreno": 6674344.0, "fakturisano": 0.0, "ponude_total": 2132600.0, "lines": 102}}, "quarters": {"Q1": {"months": [1, 2, 3], "plan": 53746473, "py": 47858417, "acc": 50936424, "ponude_total": 50400.0, "fakturisano": 56903869.32, "acc_from_sol": 50936423.54, "gap_to_plan": 2810049, "pct_of_plan": 0.9477165878400988, "vs_py": 3078007, "vs_py_pct": 0.06431485186816772, "pipeline_total": 50986823.54, "pipeline_to_plan_pct": 0.948654315232927}, "Q2": {"months": [4, 5, 6], "plan": 81636517, "py": 74126000, "acc": 62041281, "ponude_total": 13854874.0, "fakturisano": 6812220.0, "acc_from_sol": 62040280.870000005, "gap_to_plan": 19595236, "pct_of_plan": 0.7599697204132313, "vs_py": -12084719, "vs_py_pct": -0.16302942287456493, "pipeline_total": 75895154.87, "pipeline_to_plan_pct": 0.9296716427772146}, "Q3": {"months": [7, 8, 9], "plan": 52829765, "py": 44554000, "acc": 18938144, "ponude_total": 9517204.0, "fakturisano": 285120.0, "acc_from_sol": 18931543.84, "gap_to_plan": 33891621, "pct_of_plan": 0.35847488626913254, "vs_py": -25615856, "vs_py_pct": -0.5749395340485702, "pipeline_total": 28448747.84, "pipeline_to_plan_pct": 0.5384984741082987}, "Q4": {"months": [10, 11, 12], "plan": 82115529, "py": 75608000, "acc": 22891972, "ponude_total": 9399900.0, "fakturisano": 0.0, "acc_from_sol": 22987971.75, "gap_to_plan": 59223557, "pct_of_plan": 0.27877762317039934, "vs_py": -52716028, "vs_py_pct": -0.6972281769124961, "pipeline_total": 32387871.75, "pipeline_to_plan_pct": 0.3944183535613587}}, "sales_pipeline": {"Q2": {"sale": 62040280.87000001, "proposal": 13854874.0, "lines_sale": 388, "lines_proposal": 64, "sale_by_line": {"RAZVOJ VEŠTINA": 13133986.0, "Nepoznato": 4318470.0, "RAZVOJ BIZNISA": 20234018.119999997, "POSLOVNO POVEZIVANJE": 6327175.0, "POVEZIVANJE TIMOVA": 5007250.0, "RAZVOJ KARIJERE": 13019381.75, "POMOĆNO": 0.0}, "proposal_by_line": {"RAZVOJ BIZNISA": 5650824.0, "RAZVOJ VEŠTINA": 5999100.0, "POSLOVNO POVEZIVANJE": 751200.0, "POVEZIVANJE TIMOVA": 703250.0, "Nepoznato": 750500.0}}, "Q3": {"sale": 18931543.84, "proposal": 9517204.0, "lines_sale": 138, "lines_proposal": 40, "sale_by_line": {"RAZVOJ VEŠTINA": 2679000.0, "RAZVOJ KARIJERE": 2243075.0, "RAZVOJ BIZNISA": 8011864.84, "POVEZIVANJE TIMOVA": 1195000.0, "POSLOVNO POVEZIVANJE": 4802604.0}, "proposal_by_line": {"POVEZIVANJE TIMOVA": 379080.0, "RAZVOJ KARIJERE": 2011000.0, "RAZVOJ BIZNISA": 3859524.0, "RAZVOJ VEŠTINA": 3126000.0, "POSLOVNO POVEZIVANJE": 141600.0}}, "Q4": {"sale": 22987971.75, "proposal": 9399900.0, "lines_sale": 191, "lines_proposal": 38, "sale_by_line": {"Nepoznato": 4321750.0, "RAZVOJ KARIJERE": 5987114.75, "RAZVOJ BIZNISA": 4631698.0, "RAZVOJ VEŠTINA": 2781600.0, "POSLOVNO POVEZIVANJE": 4185809.0, "POVEZIVANJE TIMOVA": 1080000.0}, "proposal_by_line": {"RAZVOJ BIZNISA": 4200800.0, "RAZVOJ VEŠTINA": 2997000.0, "Nepoznato": 1548500.0, "POSLOVNO POVEZIVANJE": 653600.0}}, "Q1": {"sale": 50936423.540000014, "proposal": 50400.0, "lines_sale": 360, "lines_proposal": 1, "sale_by_line": {"RAZVOJ BIZNISA": 11676895.309999999, "RAZVOJ KARIJERE": 17330039.75, "POSLOVNO POVEZIVANJE": 14248388.48, "RAZVOJ VEŠTINA": 7201100.0, "POVEZIVANJE TIMOVA": 480000.0}, "proposal_by_line": {"RAZVOJ BIZNISA": 50400.0}}}, "sales_funnel": {"draft": 5099700.0, "sent": 27722678.0, "sale": 154896220.0, "cancel": 88245753.87, "draft_count": 27, "sent_count": 116, "sale_count": 1077, "cancel_count": 555}, "crm_clean_buckets": {"fresh": {"phases": {"Novi upit/neobrađeno": {"rev": 28805000.0, "count": 92}, "Pregovori": {"rev": 13146898.0, "count": 20}, "Kreiranje ponude/uzimanje briefa": {"rev": 19948000.0, "count": 48}}, "all_count": 160, "total_rev": 61899898.0}, "stale_60_180": {"phases": {"Novi upit/neobrađeno": {"rev": 30679546.75, "count": 129}, "Pregovori": {"rev": 31695000.0, "count": 33}, "Kreiranje ponude/uzimanje briefa": {"rev": 62232000.0, "count": 156}}, "all_count": 318, "total_rev": 124606546.75}, "old_180_plus": {"phases": {"Novi upit/neobrađeno": {"rev": 33047500.0, "count": 121}, "Pregovori": {"rev": 8273000.0, "count": 18}, "Kreiranje ponude/uzimanje briefa": {"rev": 41226500.0, "count": 129}}, "all_count": 268, "total_rev": 82547000.0}}, "crm_won": {"count": 10, "rev": 2496400.0}, "crm_lost": {"count": 47, "rev": 11891590.0}, "crm_by_source": {"Postprodaja": {"count": 137, "rev": 50994394.75, "won": 56, "lost": 8, "active": 73, "win_rate": 0.875}, "Direktna prodaja": {"count": 404, "rev": 193791306.0, "won": 79, "lost": 11, "active": 314, "win_rate": 0.8777777777777778}, "Digital (marketing)": {"count": 425, "rev": 101658500.0, "won": 111, "lost": 26, "active": 288, "win_rate": 0.8102189781021898}, "Matine": {"count": 13, "rev": 2762000.0, "won": 3, "lost": 0, "active": 10, "win_rate": 1.0}, "Alumni - preporuke postojećih": {"count": 31, "rev": 17126300.0, "won": 7, "lost": 0, "active": 24, "win_rate": 1.0}, "Vivaldi": {"count": 40, "rev": 10254000.0, "won": 4, "lost": 0, "active": 36, "win_rate": 1.0}, "Eksterni saradnici": {"count": 13, "rev": 9846090.0, "won": 4, "lost": 2, "active": 7, "win_rate": 0.6666666666666666}, "Outreach (Sales Navigator)": {"count": 4, "rev": 1460000.0, "won": 1, "lost": 0, "active": 3, "win_rate": 1.0}, "Konferencije": {"count": 2, "rev": 700000.0, "won": 0, "lost": 0, "active": 2, "win_rate": null}, "—": {"count": 14, "rev": 722000.0, "won": 1, "lost": 0, "active": 13, "win_rate": 1.0}}, "sellers_active": [{"name": "Stefan Simeunović", "lines": 456, "orders_count": 115, "customers_count": 97, "ugovoreno": 39465037.0, "fakturisano": 15379578.5, "ponude_total": 18428500.0, "sent_amount": 17298500.0, "draft_amount": 1130000.0, "sent_count": 74, "draft_count": 6, "pipeline_total": 57893537.0, "cancel_basic": 20194197.0, "cancel_count": 99, "avg_order_value": 343174.2347826087, "fakturisano_pct": 0.3897013576852848, "service_lines": {"RAZVOJ VEŠTINA": 7842036.0, "Nepoznato": 5046360.0, "RAZVOJ KARIJERE": 12917484.0, "RAZVOJ BIZNISA": 7957907.0, "POVEZIVANJE TIMOVA": 1807250.0, "POSLOVNO POVEZIVANJE": 3894000.0}}, {"name": "Aleksej Janićijević", "lines": 154, "orders_count": 51, "customers_count": 47, "ugovoreno": 32595090.0, "fakturisano": 13443234.22, "ponude_total": 8403300.0, "sent_amount": 6098400.0, "draft_amount": 2304900.0, "sent_count": 19, "draft_count": 11, "pipeline_total": 40998390.0, "cancel_basic": 4723445.0, "cancel_count": 19, "avg_order_value": 639119.4117647059, "fakturisano_pct": 0.41243126556791226, "service_lines": {"RAZVOJ VEŠTINA": 3819300.0, "POVEZIVANJE TIMOVA": 5445000.0, "POSLOVNO POVEZIVANJE": 15229200.0, "Nepoznato": 399000.0, "RAZVOJ KARIJERE": 1603200.0, "RAZVOJ BIZNISA": 6099390.0}}, {"name": "Iva Barišić", "lines": 290, "orders_count": 59, "customers_count": 56, "ugovoreno": 20169361.0, "fakturisano": 7393796.26, "ponude_total": 1479250.0, "sent_amount": 719250.0, "draft_amount": 760000.0, "sent_count": 3, "draft_count": 4, "pipeline_total": 21648611.0, "cancel_basic": 16436882.0, "cancel_count": 140, "avg_order_value": 341853.57627118647, "fakturisano_pct": 0.3665855482481572, "service_lines": {"RAZVOJ BIZNISA": 10179333.0, "POSLOVNO POVEZIVANJE": 204000.0, "RAZVOJ KARIJERE": 7830228.0, "RAZVOJ VEŠTINA": 1360800.0, "Nepoznato": 595000.0}}, {"name": "Milenko Andrić", "lines": 113, "orders_count": 28, "customers_count": 25, "ugovoreno": 15595090.0, "fakturisano": 5068800.0, "ponude_total": 2362080.0, "sent_amount": 1837080.0, "draft_amount": 525000.0, "sent_count": 6, "draft_count": 1, "pipeline_total": 17957170.0, "cancel_basic": 9709332.0, "cancel_count": 27, "avg_order_value": 556967.5, "fakturisano_pct": 0.3250253765768585, "service_lines": {"RAZVOJ VEŠTINA": 8128250.0, "POSLOVNO POVEZIVANJE": 1119540.0, "Nepoznato": 1860000.0, "RAZVOJ BIZNISA": 1189500.0, "RAZVOJ KARIJERE": 2977800.0, "POVEZIVANJE TIMOVA": 320000.0}}, {"name": "Nemanja Gavrilović", "lines": 137, "orders_count": 39, "customers_count": 27, "ugovoreno": 14649816.67, "fakturisano": 5972430.0, "ponude_total": 1173048.0, "sent_amount": 1173048.0, "draft_amount": 0, "sent_count": 8, "draft_count": 0, "pipeline_total": 15822864.67, "cancel_basic": 6075022.23, "cancel_count": 31, "avg_order_value": 375636.32487179484, "fakturisano_pct": 0.40767950442891104, "service_lines": {"RAZVOJ KARIJERE": 2446600.0, "RAZVOJ BIZNISA": 9385616.669999998, "POSLOVNO POVEZIVANJE": 1156800.0, "RAZVOJ VEŠTINA": 1470800.0, "POVEZIVANJE TIMOVA": 190000.0}}, {"name": "Orion Zurovac", "lines": 154, "orders_count": 98, "customers_count": 97, "ugovoreno": 7852730.4799999995, "fakturisano": 6453525.59, "ponude_total": 379200.0, "sent_amount": 236400.0, "draft_amount": 142800.0, "sent_count": 3, "draft_count": 3, "pipeline_total": 8231930.4799999995, "cancel_basic": 1244400.0, "cancel_count": 15, "avg_order_value": 80129.90285714285, "fakturisano_pct": 0.8218193157700225, "service_lines": {"POSLOVNO POVEZIVANJE": 7852730.4799999995}}, {"name": "Marija Stojanović", "lines": 49, "orders_count": 9, "customers_count": 9, "ugovoreno": 1364125.0, "fakturisano": 603450.0, "ponude_total": 117000.0, "sent_amount": 0, "draft_amount": 117000.0, "sent_count": 0, "draft_count": 1, "pipeline_total": 1481125.0, "cancel_basic": 3698000.0, "cancel_count": 30, "avg_order_value": 151569.44444444444, "fakturisano_pct": 0.4423714835517273, "service_lines": {"RAZVOJ BIZNISA": 440625.0, "RAZVOJ KARIJERE": 923500.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0}}, {"name": "Vasilije Negić", "lines": 10, "orders_count": 10, "customers_count": 9, "ugovoreno": 1098000.0, "fakturisano": 705600.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 1098000.0, "cancel_basic": 0, "cancel_count": 0, "avg_order_value": 109800.0, "fakturisano_pct": 0.6426229508196721, "service_lines": {"RAZVOJ VEŠTINA": 1050000.0, "POSLOVNO POVEZIVANJE": 48000.0}}, {"name": "Filip Radović", "lines": 7, "orders_count": 6, "customers_count": 6, "ugovoreno": 691500.0, "fakturisano": 544500.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 691500.0, "cancel_basic": 11700.0, "cancel_count": 1, "avg_order_value": 115250.0, "fakturisano_pct": 0.7874186550976139, "service_lines": {"RAZVOJ VEŠTINA": 561000.0, "RAZVOJ KARIJERE": 118800.0, "POSLOVNO POVEZIVANJE": 11700.0}}, {"name": "Vladimir Vučković", "lines": 7, "orders_count": 2, "customers_count": 2, "ugovoreno": 360000.0, "fakturisano": 0.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 360000.0, "cancel_basic": 1237499.0, "cancel_count": 5, "avg_order_value": 180000.0, "fakturisano_pct": 0.0, "service_lines": {"RAZVOJ KARIJERE": 360000.0}}, {"name": "Stefan Simonović", "lines": 2, "orders_count": 2, "customers_count": 2, "ugovoreno": 355500.0, "fakturisano": 0.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 355500.0, "cancel_basic": 0, "cancel_count": 0, "avg_order_value": 177750.0, "fakturisano_pct": 0.0, "service_lines": {"RAZVOJ KARIJERE": 355500.0}}, {"name": "Helena Kastratović", "lines": 2, "orders_count": 0, "customers_count": 0, "ugovoreno": 0, "fakturisano": 0, "ponude_total": 240000.0, "sent_amount": 120000.0, "draft_amount": 120000.0, "sent_count": 1, "draft_count": 1, "pipeline_total": 240000.0, "cancel_basic": 0, "cancel_count": 0, "avg_order_value": 0, "fakturisano_pct": 0, "service_lines": {}}, {"name": "Darko Medić", "lines": 2, "orders_count": 0, "customers_count": 0, "ugovoreno": 0, "fakturisano": 0, "ponude_total": 240000.0, "sent_amount": 240000.0, "draft_amount": 0, "sent_count": 2, "draft_count": 0, "pipeline_total": 240000.0, "cancel_basic": 0, "cancel_count": 0, "avg_order_value": 0, "fakturisano_pct": 0, "service_lines": {}}], "sellers_minor": [{"name": "Milan Rusovac", "lines": 7, "orders_count": 0, "customers_count": 0, "ugovoreno": 0, "fakturisano": 0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 0, "cancel_basic": 886879.5, "cancel_count": 7, "avg_order_value": 0, "fakturisano_pct": 0, "service_lines": {}}, {"name": "Srđan Janićijević", "lines": 4, "orders_count": 2, "customers_count": 2, "ugovoreno": 0.0, "fakturisano": 0.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 0.0, "cancel_basic": 705994.9299999999, "cancel_count": 2, "avg_order_value": 0.0, "fakturisano_pct": 0, "service_lines": {"Nepoznato": 0.0}}], "sellers_archive": [{"name": "Nikolina Trivić", "lines": 166, "orders_count": 56, "customers_count": 55, "ugovoreno": 11657664.6, "fakturisano": 4275195.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 11657664.6, "cancel_basic": 5475250.0, "cancel_count": 34, "avg_order_value": 208172.58214285714, "fakturisano_pct": 0.3667282553316897, "service_lines": {"RAZVOJ BIZNISA": 7439104.6, "RAZVOJ VEŠTINA": 120000.0, "RAZVOJ KARIJERE": 3728700.0, "Nepoznato": 369860.0}}, {"name": "Stefan Đuričić", "lines": 92, "orders_count": 24, "customers_count": 21, "ugovoreno": 8994299.25, "fakturisano": 4161099.75, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 8994299.25, "cancel_basic": 7488575.0, "cancel_count": 32, "avg_order_value": 374762.46875, "fakturisano_pct": 0.462637458943786, "service_lines": {"RAZVOJ BIZNISA": 1863000.0, "RAZVOJ KARIJERE": 5317799.25, "Nepoznato": 370000.0, "RAZVOJ VEŠTINA": 1443500.0, "POMOĆNO": 0.0}}, {"name": "(Nepoznato)", "lines": 117, "orders_count": 10, "customers_count": 7, "ugovoreno": 48006.0, "fakturisano": 0.0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 48006.0, "cancel_basic": 9448577.21, "cancel_count": 107, "avg_order_value": 4800.6, "fakturisano_pct": 0.0, "service_lines": {"POSLOVNO POVEZIVANJE": 48006.0}}], "sellers_excluded": [{"name": "Katarina Bratić", "lines": 4, "orders_count": 0, "customers_count": 0, "ugovoreno": 0, "fakturisano": 0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 0, "cancel_basic": 410000.0, "cancel_count": 4, "avg_order_value": 0, "fakturisano_pct": 0, "service_lines": {}}, {"name": "Ana Karadžić", "lines": 2, "orders_count": 0, "customers_count": 0, "ugovoreno": 0, "fakturisano": 0, "ponude_total": 0, "sent_amount": 0, "draft_amount": 0, "sent_count": 0, "draft_count": 0, "pipeline_total": 0, "cancel_basic": 500000.0, "cancel_count": 2, "avg_order_value": 0, "fakturisano_pct": 0, "service_lines": {}}], "seller_pulse": [{"name": "Stefan Simeunović", "sent_count": 80, "sent_rev": 18428500.0, "sent_amount_only": 17298500.0, "draft_amount_only": 1130000.0, "sent_count_only": 74, "draft_count_only": 6, "stale_sent_count": 67, "stale_sent_rev": 15805200.0, "cancel_rev": 20194197.0, "cancel_count": 99, "cancel_rate": 0.46261682242990654, "top_line": "RAZVOJ KARIJERE", "sl_count": 6, "concentration": 0.3273146304157779, "fakturisano_pct": 0.3897013576852848, "pipeline_cov": 57893537.0, "recommendations": [{"type": "warn", "text": "<b>67 ponuda<\/b> starijih od 30 dana (15.8M RSD) — pozvati klijente za follow-up"}, {"type": "bad", "text": "Visok cancel rate (<b>46%<\/b>) — pregled razloga otkazivanja"}, {"type": "info", "text": "<b>6 ponuda u draftu<\/b> (1.1M RSD) — proslediti klijentima"}]}, {"name": "Aleksej Janićijević", "sent_count": 30, "sent_rev": 8403300.0, "sent_amount_only": 6098400.0, "draft_amount_only": 2304900.0, "sent_count_only": 19, "draft_count_only": 11, "stale_sent_count": 11, "stale_sent_rev": 2705400.0, "cancel_rev": 4723445.0, "cancel_count": 19, "cancel_rate": 0.2714285714285714, "top_line": "POSLOVNO POVEZIVANJE", "sl_count": 6, "concentration": 0.4672237444351281, "fakturisano_pct": 0.41243126556791226, "pipeline_cov": 40998390.0, "recommendations": [{"type": "warn", "text": "<b>11 ponuda<\/b> starijih od 30 dana (2.7M RSD) — pozvati klijente za follow-up"}, {"type": "info", "text": "<b>11 ponuda u draftu<\/b> (2.3M RSD) — proslediti klijentima"}]}, {"name": "Iva Barišić", "sent_count": 7, "sent_rev": 1479250.0, "sent_amount_only": 719250.0, "draft_amount_only": 760000.0, "sent_count_only": 3, "draft_count_only": 4, "stale_sent_count": 1, "stale_sent_rev": 263250.0, "cancel_rev": 16436882.0, "cancel_count": 140, "cancel_rate": 0.7035175879396985, "top_line": "RAZVOJ BIZNISA", "sl_count": 5, "concentration": 0.5046928854116896, "fakturisano_pct": 0.3665855482481572, "pipeline_cov": 21648611.0, "recommendations": [{"type": "info", "text": "1 starijih ponuda (>30d) — proveriti status"}, {"type": "bad", "text": "Visok cancel rate (<b>70%<\/b>) — pregled razloga otkazivanja"}, {"type": "info", "text": "<b>4 ponuda u draftu<\/b> (0.8M RSD) — proslediti klijentima"}]}, {"name": "Milenko Andrić", "sent_count": 7, "sent_rev": 2362080.0, "sent_amount_only": 1837080.0, "draft_amount_only": 525000.0, "sent_count_only": 6, "draft_count_only": 1, "stale_sent_count": 5, "stale_sent_rev": 1443000.0, "cancel_rev": 9709332.0, "cancel_count": 27, "cancel_rate": 0.4909090909090909, "top_line": "RAZVOJ VEŠTINA", "sl_count": 6, "concentration": 0.5212057128237156, "fakturisano_pct": 0.3250253765768585, "pipeline_cov": 17957170.0, "recommendations": [{"type": "info", "text": "5 starijih ponuda (>30d) — proveriti status"}, {"type": "bad", "text": "Visok cancel rate (<b>49%<\/b>) — pregled razloga otkazivanja"}, {"type": "info", "text": "<b>1 ponuda u draftu<\/b> (0.5M RSD) — proslediti klijentima"}]}, {"name": "Nemanja Gavrilović", "sent_count": 8, "sent_rev": 1173048.0, "sent_amount_only": 1173048.0, "draft_amount_only": 0, "sent_count_only": 8, "draft_count_only": 0, "stale_sent_count": 4, "stale_sent_rev": 524400.0, "cancel_rev": 6075022.23, "cancel_count": 31, "cancel_rate": 0.44285714285714284, "top_line": "RAZVOJ BIZNISA", "sl_count": 5, "concentration": 0.6406644452568429, "fakturisano_pct": 0.40767950442891104, "pipeline_cov": 15822864.67, "recommendations": [{"type": "info", "text": "4 starijih ponuda (>30d) — proveriti status"}, {"type": "warn", "text": "Visoka koncentracija u <b>RAZVOJ BIZNISA<\/b> (64%) — diversifikovati portfolio"}, {"type": "bad", "text": "Visok cancel rate (<b>44%<\/b>) — pregled razloga otkazivanja"}]}, {"name": "Orion Zurovac", "sent_count": 6, "sent_rev": 379200.0, "sent_amount_only": 236400.0, "draft_amount_only": 142800.0, "sent_count_only": 3, "draft_count_only": 3, "stale_sent_count": 1, "stale_sent_rev": 0.0, "cancel_rev": 1244400.0, "cancel_count": 15, "cancel_rate": 0.13274336283185842, "top_line": "POSLOVNO POVEZIVANJE", "sl_count": 1, "concentration": 1.0, "fakturisano_pct": 0.8218193157700225, "pipeline_cov": 8231930.4799999995, "recommendations": [{"type": "info", "text": "1 starijih ponuda (>30d) — proveriti status"}, {"type": "warn", "text": "Visoka koncentracija u <b>POSLOVNO POVEZIVANJE<\/b> (100%) — diversifikovati portfolio"}, {"type": "info", "text": "<b>3 ponuda u draftu<\/b> (0.1M RSD) — proslediti klijentima"}]}, {"name": "Marija Stojanović", "sent_count": 1, "sent_rev": 117000.0, "sent_amount_only": 0, "draft_amount_only": 117000.0, "sent_count_only": 0, "draft_count_only": 1, "stale_sent_count": 1, "stale_sent_rev": 117000.0, "cancel_rev": 3698000.0, "cancel_count": 30, "cancel_rate": 0.7692307692307693, "top_line": "RAZVOJ KARIJERE", "sl_count": 2, "concentration": 0.6769907449830478, "fakturisano_pct": 0.4423714835517273, "pipeline_cov": 1481125.0, "recommendations": [{"type": "info", "text": "1 starijih ponuda (>30d) — proveriti status"}, {"type": "warn", "text": "Visoka koncentracija u <b>RAZVOJ KARIJERE<\/b> (68%) — diversifikovati portfolio"}, {"type": "bad", "text": "Visok cancel rate (<b>77%<\/b>) — pregled razloga otkazivanja"}, {"type": "info", "text": "<b>1 ponuda u draftu<\/b> (0.1M RSD) — proslediti klijentima"}]}, {"name": "Vasilije Negić", "sent_count": 0, "sent_rev": 0, "sent_amount_only": 0, "draft_amount_only": 0, "sent_count_only": 0, "draft_count_only": 0, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 0, "cancel_count": 0, "cancel_rate": 0.0, "top_line": "RAZVOJ VEŠTINA", "sl_count": 2, "concentration": 0.9562841530054644, "fakturisano_pct": 0.6426229508196721, "pipeline_cov": 1098000.0, "recommendations": [{"type": "warn", "text": "Visoka koncentracija u <b>RAZVOJ VEŠTINA<\/b> (96%) — diversifikovati portfolio"}, {"type": "bad", "text": "Nema otvorenih ponuda — kritično za H2 ciljeve"}]}, {"name": "Filip Radović", "sent_count": 0, "sent_rev": 0, "sent_amount_only": 0, "draft_amount_only": 0, "sent_count_only": 0, "draft_count_only": 0, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 11700.0, "cancel_count": 1, "cancel_rate": 0.14285714285714285, "top_line": "RAZVOJ VEŠTINA", "sl_count": 3, "concentration": 0.8112798264642083, "fakturisano_pct": 0.7874186550976139, "pipeline_cov": 691500.0, "recommendations": [{"type": "bad", "text": "Nema otvorenih ponuda — kritično za H2 ciljeve"}]}, {"name": "Vladimir Vučković", "sent_count": 0, "sent_rev": 0, "sent_amount_only": 0, "draft_amount_only": 0, "sent_count_only": 0, "draft_count_only": 0, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 1237499.0, "cancel_count": 5, "cancel_rate": 0.7142857142857143, "top_line": "RAZVOJ KARIJERE", "sl_count": 1, "concentration": 1.0, "fakturisano_pct": 0.0, "pipeline_cov": 360000.0, "recommendations": [{"type": "bad", "text": "Visok cancel rate (<b>71%<\/b>) — pregled razloga otkazivanja"}, {"type": "bad", "text": "Nema otvorenih ponuda — kritično za H2 ciljeve"}]}, {"name": "Stefan Simonović", "sent_count": 0, "sent_rev": 0, "sent_amount_only": 0, "draft_amount_only": 0, "sent_count_only": 0, "draft_count_only": 0, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 0, "cancel_count": 0, "cancel_rate": 0.0, "top_line": "RAZVOJ KARIJERE", "sl_count": 1, "concentration": 1.0, "fakturisano_pct": 0.0, "pipeline_cov": 355500.0, "recommendations": [{"type": "bad", "text": "Nema otvorenih ponuda — kritično za H2 ciljeve"}]}, {"name": "Helena Kastratović", "sent_count": 2, "sent_rev": 240000.0, "sent_amount_only": 120000.0, "draft_amount_only": 120000.0, "sent_count_only": 1, "draft_count_only": 1, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 0, "cancel_count": 0, "cancel_rate": 0, "top_line": null, "sl_count": 0, "concentration": 0, "fakturisano_pct": 0, "pipeline_cov": 240000.0, "recommendations": [{"type": "info", "text": "<b>1 ponuda u draftu<\/b> (0.1M RSD) — proslediti klijentima"}]}, {"name": "Darko Medić", "sent_count": 2, "sent_rev": 240000.0, "sent_amount_only": 240000.0, "draft_amount_only": 0, "sent_count_only": 2, "draft_count_only": 0, "stale_sent_count": 0, "stale_sent_rev": 0, "cancel_rev": 0, "cancel_count": 0, "cancel_rate": 0, "top_line": null, "sl_count": 0, "concentration": 0, "fakturisano_pct": 0, "pipeline_cov": 240000.0, "recommendations": [{"type": "good", "text": "Nema kritičnih signala — održati ritam"}]}], "heatmap": [{"seller": "Stefan Simeunović", "total": 39465037.0, "RAZVOJ BIZNISA": 7957907.0, "RAZVOJ KARIJERE": 12917484.0, "RAZVOJ VEŠTINA": 7842036.0, "POSLOVNO POVEZIVANJE": 3894000.0, "POVEZIVANJE TIMOVA": 1807250.0, "POMOĆNO": 0.0}, {"seller": "Aleksej Janićijević", "total": 32595090.0, "RAZVOJ BIZNISA": 6099390.0, "RAZVOJ KARIJERE": 1603200.0, "RAZVOJ VEŠTINA": 3819300.0, "POSLOVNO POVEZIVANJE": 15229200.0, "POVEZIVANJE TIMOVA": 5445000.0, "POMOĆNO": 0.0}, {"seller": "Iva Barišić", "total": 20169361.0, "RAZVOJ BIZNISA": 10179333.0, "RAZVOJ KARIJERE": 7830228.0, "RAZVOJ VEŠTINA": 1360800.0, "POSLOVNO POVEZIVANJE": 204000.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Milenko Andrić", "total": 15595090.0, "RAZVOJ BIZNISA": 1189500.0, "RAZVOJ KARIJERE": 2977800.0, "RAZVOJ VEŠTINA": 8128250.0, "POSLOVNO POVEZIVANJE": 1119540.0, "POVEZIVANJE TIMOVA": 320000.0, "POMOĆNO": 0.0}, {"seller": "Nemanja Gavrilović", "total": 14649816.669999998, "RAZVOJ BIZNISA": 9385616.669999998, "RAZVOJ KARIJERE": 2446600.0, "RAZVOJ VEŠTINA": 1470800.0, "POSLOVNO POVEZIVANJE": 1156800.0, "POVEZIVANJE TIMOVA": 190000.0, "POMOĆNO": 0.0}, {"seller": "Orion Zurovac", "total": 7852730.4799999995, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 0.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 7852730.4799999995, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Marija Stojanović", "total": 1364125.0, "RAZVOJ BIZNISA": 440625.0, "RAZVOJ KARIJERE": 923500.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Vasilije Negić", "total": 1098000.0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 0.0, "RAZVOJ VEŠTINA": 1050000.0, "POSLOVNO POVEZIVANJE": 48000.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Filip Radović", "total": 691500.0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 118800.0, "RAZVOJ VEŠTINA": 561000.0, "POSLOVNO POVEZIVANJE": 11700.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Vladimir Vučković", "total": 360000.0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 360000.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Stefan Simonović", "total": 355500.0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 355500.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Helena Kastratović", "total": 0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 0.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}, {"seller": "Darko Medić", "total": 0, "RAZVOJ BIZNISA": 0.0, "RAZVOJ KARIJERE": 0.0, "RAZVOJ VEŠTINA": 0.0, "POSLOVNO POVEZIVANJE": 0.0, "POVEZIVANJE TIMOVA": 0.0, "POMOĆNO": 0.0}], "history": {"2023": {"RAZVOJ KARIJERE": 25724462.159999996, "RAZVOJ VEŠTINA": 32340246.320000004, "Nepoznato": 15584574.449999997, "RAZVOJ BIZNISA": 16331654.400000002, "POSLOVNO POVEZIVANJE": 38578420.35, "POVEZIVANJE TIMOVA": 19275670.87}, "2024": {"RAZVOJ KARIJERE": 35965935.60999999, "RAZVOJ BIZNISA": 43307095.92, "Nepoznato": 15288161.85, "RAZVOJ VEŠTINA": 44717038.489999995, "POSLOVNO POVEZIVANJE": 45397803.43, "POVEZIVANJE TIMOVA": 14136562.5}, "2025": {"RAZVOJ BIZNISA": 63303982.49000001, "RAZVOJ KARIJERE": 50281920.44000004, "POSLOVNO POVEZIVANJE": 53298516.47000001, "POVEZIVANJE TIMOVA": 11112629.6, "RAZVOJ VEŠTINA": 50521231.38, "Nepoznato": 14115560.57, "POMOĆNO": 1186486.24}, "2026": {"RAZVOJ VEŠTINA": 25795686.0, "Nepoznato": 8640220.0, "RAZVOJ KARIJERE": 38579611.25, "RAZVOJ BIZNISA": 44554476.269999996, "POSLOVNO POVEZIVANJE": 29563976.48, "POVEZIVANJE TIMOVA": 7762250.0, "POMOĆNO": 0.0}, "2027": {"RAZVOJ KARIJERE": 12415229.5, "RAZVOJ BIZNISA": 20698774.0, "Nepoznato": 923750.0, "POSLOVNO POVEZIVANJE": 40800.0, "RAZVOJ VEŠTINA": 807500.0}}, "churned_2025_in_2024": [{"name": "Colorit d.o.o., Tamara Mihajlović Matić", "rev_2024": 3001050.0, "rev_2025": 3813468.75, "lines_2025": 22, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "LEON CONDITORS DOO VRANJE, Dimitar Cvetanović", "rev_2024": 792000.0, "rev_2025": 2084000.0, "lines_2025": 6, "serv_lines_2025": ["Nepoznato", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "ANANAS E-COMMERCE d.o.o. Beograd-Novi Beograd", "rev_2024": 1076077.2, "rev_2025": 1572500.0, "lines_2025": 2, "serv_lines_2025": ["Nepoznato"], "in_24_and_25": true}, {"name": "BIO SOLUTIONS DOO, Branko Kankaraš", "rev_2024": 1620000.0, "rev_2025": 1201000.0, "lines_2025": 10, "serv_lines_2025": ["RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "ANANAS E-COMMERCE d.o.o. Beograd-Novi Beograd, Mirjana Janjušević", "rev_2024": 993600.0, "rev_2025": 993600.0, "lines_2025": 1, "serv_lines_2025": ["Nepoznato"], "in_24_and_25": true}, {"name": "FRONERI ADRIATIC, Tamara Crnokrak", "rev_2024": 360000.0, "rev_2025": 990000.0, "lines_2025": 9, "serv_lines_2025": ["POVEZIVANJE TIMOVA", "RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "Serbia Zijin Mining d.o.o. Bor", "rev_2024": 1776000.0, "rev_2025": 778000.0, "lines_2025": 3, "serv_lines_2025": ["RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "PKC WIRING SYSTEMS D.O.O, Bojana Tošić", "rev_2024": 1277100.0, "rev_2025": 680000.0, "lines_2025": 2, "serv_lines_2025": ["POVEZIVANJE TIMOVA"], "in_24_and_25": true}, {"name": "HE NA DRINI", "rev_2024": 719550.0, "rev_2025": 671580.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": true}, {"name": "DALUX BEOGRAD (ČUKARICA)", "rev_2024": 634185.0, "rev_2025": 669365.0, "lines_2025": 6, "serv_lines_2025": ["RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "Delta DMD doo", "rev_2024": 719490.45, "rev_2025": 647000.0, "lines_2025": 5, "serv_lines_2025": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "Delta Motors doo Beograd", "rev_2024": 353450.17, "rev_2025": 600000.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": true}, {"name": "CETIN D.O.O, Ivana Vlaški", "rev_2024": 691200.0, "rev_2025": 600000.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": true}, {"name": "EMTelektro inženjering doo", "rev_2024": 910300.5299999999, "rev_2025": 596660.22, "lines_2025": 4, "serv_lines_2025": ["RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "MODOOLAR DOO BEOGRAD, Igor Jovanović", "rev_2024": 2744824.0, "rev_2025": 540000.0, "lines_2025": 1, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "BIO SOLUTIONS DOO", "rev_2024": 359820.0, "rev_2025": 539730.0, "lines_2025": 7, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "YimoR doo", "rev_2024": 4509333.27, "rev_2025": 538434.0, "lines_2025": 4, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "SIMPO AD VRANJE, Jovana Nestorović", "rev_2024": 1000000.0, "rev_2025": 514000.0, "lines_2025": 3, "serv_lines_2025": ["Nepoznato", "POSLOVNO POVEZIVANJE"], "in_24_and_25": true}, {"name": "PROHROM CACAK", "rev_2024": 1397354.0, "rev_2025": 485757.0, "lines_2025": 3, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "MILENA JOVANOVIĆ-DELJANIN PREDUZETNIK OBRAZOVANJE GERILA ĆUPRIJA", "rev_2024": 449775.0, "rev_2025": 449775.0, "lines_2025": 5, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "AD Auto kuća Kompresor", "rev_2024": 586500.0, "rev_2025": 425000.0, "lines_2025": 3, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": true}, {"name": "Codeus d.o.o. Niš", "rev_2024": 179910.0, "rev_2025": 359820.0, "lines_2025": 4, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "JUPITER - HIGIJENA DOO BEOGRAD", "rev_2024": 179910.0, "rev_2025": 359820.0, "lines_2025": 4, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "Miloš Stevanović", "rev_2024": 174512.7, "rev_2025": 349025.4, "lines_2025": 5, "serv_lines_2025": ["RAZVOJ BIZNISA"], "in_24_and_25": true}, {"name": "ENERGOTEHNA DOO NOVI SAD", "rev_2024": 500000.30999999994, "rev_2025": 333333.34, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ KARIJERE"], "in_24_and_25": true}], "churned_2025_in_2024_total": {"count": 114, "rev": 34398190.55}, "churned_2025_only": [{"name": "Preduzeće za telekomunikacije Telekom Srbija akcionarsko društvo, Beograd, Suzana Marović", "rev_2024": 0, "rev_2025": 5549832.0, "lines_2025": 7, "serv_lines_2025": ["POVEZIVANJE TIMOVA", "RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "SERBIA ZIJIN COPPER DOO, Milenija Njagojević", "rev_2024": 0, "rev_2025": 2142000.0, "lines_2025": 7, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "Uniqa životno osiguranje ado Beograd, Stepa Savatić", "rev_2024": 0, "rev_2025": 1800000.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": false}, {"name": "Delta Holding doo, Daria Vučinić", "rev_2024": 0, "rev_2025": 1657783.0, "lines_2025": 6, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "Dom zdravlja Medigroup dr Ristić, Ivana Radovanović", "rev_2024": 0, "rev_2025": 1480000.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": false}, {"name": "Emergo Sport d.o.o. preduzeće za konsultantske aktivnosti u vezi s poslovanjem i ostalim upravljanjem Beograd-Stari Grad, Milica Živković", "rev_2024": 0, "rev_2025": 1400000.0, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": false}, {"name": "WALTER BBQ doo Beograd Rakovica, Mladen Paunić", "rev_2024": 0, "rev_2025": 1183500.0, "lines_2025": 3, "serv_lines_2025": ["Nepoznato", "RAZVOJ KARIJERE"], "in_24_and_25": false}, {"name": "URBAN-TECHNICS DOO VALJEVO, Ivan Stojilković", "rev_2024": 0, "rev_2025": 1088000.0, "lines_2025": 5, "serv_lines_2025": ["Nepoznato", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "PEŠTAN DOO BUKOVIK, Milena Đurđević", "rev_2024": 0, "rev_2025": 1086000.0, "lines_2025": 7, "serv_lines_2025": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "DM-ELEKTRO DOO BEOGRAD, Sanja Solac", "rev_2024": 0, "rev_2025": 1044000.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ BIZNISA", "RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "LIONEIGHT DOO, Katarina Anđelković", "rev_2024": 0, "rev_2025": 1008000.0, "lines_2025": 3, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "PRIVREDNO DRUŠTVO ZA IZGRADNJU ELEKTROENERGETSKIH OBJEKATA ELEKTROISTOK-IZGRADNJA DOO, BEOGRAD (PALILULA), Miloš Spaić", "rev_2024": 0, "rev_2025": 980000.0, "lines_2025": 3, "serv_lines_2025": ["Nepoznato", "RAZVOJ KARIJERE"], "in_24_and_25": false}, {"name": "SIEMENS ENERGY D.O.O. BEOGRAD", "rev_2024": 0, "rev_2025": 960000.0, "lines_2025": 1, "serv_lines_2025": ["POVEZIVANJE TIMOVA"], "in_24_and_25": false}, {"name": "AUTO ČAČAK KOMERC D.O.O. ČAČAK, Đorđe Todorović", "rev_2024": 0, "rev_2025": 851400.0, "lines_2025": 7, "serv_lines_2025": ["POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "Fabrika dečje hrane d.o.o, Marina Bulut", "rev_2024": 0, "rev_2025": 736555.8, "lines_2025": 4, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": false}, {"name": "MEDITERANSKA BRODSKA KOMPANIJA - MSC DOO BEOGRAD (VRACAR), Iva Karadžić", "rev_2024": 0, "rev_2025": 736416.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "MFI ALTER MODUS DOO, Ivana Pejović", "rev_2024": 0, "rev_2025": 720720.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "METALAC AKCIONARSKO DRUŠTVO, GORNJI MILANOVAC, Marina Jevtić", "rev_2024": 0, "rev_2025": 720000.0, "lines_2025": 4, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "SMURFIT KAPPA AVALA ADA DOO, Sanela Kuc", "rev_2024": 0, "rev_2025": 720000.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "MORAVACEM, Biljana Blagojević", "rev_2024": 0, "rev_2025": 703000.0, "lines_2025": 2, "serv_lines_2025": ["Nepoznato"], "in_24_and_25": false}, {"name": "DOO NAUČNO TEHNOLOŠKI PARK ČAČAK, Miljana Točilovac", "rev_2024": 0, "rev_2025": 700000.0, "lines_2025": 1, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "Heads Adriatic doo, Gorana Golubović Vuksanović", "rev_2024": 0, "rev_2025": 692000.0, "lines_2025": 2, "serv_lines_2025": ["POSLOVNO POVEZIVANJE"], "in_24_and_25": false}, {"name": "DELTA TERM DOO BEOGRAD, Nataša Mićović", "rev_2024": 0, "rev_2025": 684000.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}, {"name": "SANO SAVREMENA ISHRANA, Marko Pađen", "rev_2024": 0, "rev_2025": 680000.0, "lines_2025": 1, "serv_lines_2025": ["POVEZIVANJE TIMOVA"], "in_24_and_25": false}, {"name": "DAREX DOO BEOGRAD", "rev_2024": 0, "rev_2025": 648000.0, "lines_2025": 2, "serv_lines_2025": ["RAZVOJ VEŠTINA"], "in_24_and_25": false}], "churned_2025_only_total": {"count": 387, "rev": 68484678.28}, "churned_2024_only": [{"name": "Dom zdravlja Medigroup dr Ristić", "rev_2024": 3353000.0, "lines_2024": 7, "serv_lines_2024": ["Nepoznato", "POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE"]}, {"name": "European Bank for Reconstruction and Development", "rev_2024": 2565241.7, "lines_2024": 3, "serv_lines_2024": ["POSLOVNO POVEZIVANJE", "RAZVOJ BIZNISA"]}, {"name": "NEW MOMENT NEW IDEAS COMPANY DOO BEOGRAD", "rev_2024": 2343794.0, "lines_2024": 4, "serv_lines_2024": ["POSLOVNO POVEZIVANJE"]}, {"name": "Banim reklame doo", "rev_2024": 1998000.0, "lines_2024": 5, "serv_lines_2024": ["POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE"]}, {"name": "TERMOVENT KOMERC DOO BEOGRAD", "rev_2024": 1782000.0, "lines_2024": 4, "serv_lines_2024": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"]}, {"name": "ASIP PREVENT DOO NOVI SAD", "rev_2024": 1486130.0, "lines_2024": 12, "serv_lines_2024": ["Nepoznato", "RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"]}, {"name": "DEXY CO DOO, BEOGRAD, Marija Lazic", "rev_2024": 1401200.0, "lines_2024": 11, "serv_lines_2024": ["Nepoznato", "POSLOVNO POVEZIVANJE", "RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"]}, {"name": "Društvo za istraživanje, proizvodnju, preradu, distribuciju i promet nafte i naftnih derivata i istraživanje i proizvodnju prirodnog gasa NAFTNA INDSUTRIJA SRBIJE A.D. Novi Sad", "rev_2024": 1332800.0, "lines_2024": 14, "serv_lines_2024": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"]}, {"name": "MOVEM & CO", "rev_2024": 1200000.0, "lines_2024": 2, "serv_lines_2024": ["POSLOVNO POVEZIVANJE"]}, {"name": "M-6 Tikveš doo Beograd", "rev_2024": 1100000.0, "lines_2024": 7, "serv_lines_2024": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"]}, {"name": "ORALENT", "rev_2024": 1050000.0, "lines_2024": 4, "serv_lines_2024": ["POSLOVNO POVEZIVANJE"]}, {"name": "SMC Industrial Automation d.o.o", "rev_2024": 1013550.0, "lines_2024": 9, "serv_lines_2024": ["Nepoznato", "POVEZIVANJE TIMOVA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"]}, {"name": "VL GRADNJA S DOO Radinac, Saša Sentić", "rev_2024": 945000.0, "lines_2024": 10, "serv_lines_2024": ["RAZVOJ BIZNISA"]}, {"name": "TRANSFERA D.O.O", "rev_2024": 722500.0, "lines_2024": 3, "serv_lines_2024": ["RAZVOJ VEŠTINA"]}, {"name": "Mapei SRB doo", "rev_2024": 710000.0, "lines_2024": 3, "serv_lines_2024": ["RAZVOJ VEŠTINA"]}], "churned_2024_only_total": {"count": 377, "rev": 71691696.03}, "repeat_customers": {"new": {"count": 166, "rev": 42341520.31}, "repeat": {"count": 265, "rev": 112554699.69000001}}, "top_customers": [{"name": "Preduzeće za telekomunikacije Telekom Srbija akcionarsko društvo, Beograd", "rev": 5674500.0, "invoiced": 833059.96, "orders": 1, "lines": 7, "is_repeat": true, "serv_lines": ["POVEZIVANJE TIMOVA", "RAZVOJ VEŠTINA"], "first_year": 2023}, {"name": "APOTEKARSKA USTANOVA LILLY DROGERIE BEOGRAD, Ana Mijajlica", "rev": 4084800.0, "invoiced": 1762560.0, "orders": 1, "lines": 17, "is_repeat": false, "serv_lines": ["Nepoznato", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2026}, {"name": "YimoR doo, Zlatko Oršolić", "rev": 3685910.67, "invoiced": 1655550.0, "orders": 4, "lines": 12, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE", "RAZVOJ BIZNISA"], "first_year": 2024}, {"name": "METALAC AKCIONARSKO DRUŠTVO, GORNJI MILANOVAC, Biljana Cvetić", "rev": 3110000.0, "invoiced": 0.0, "orders": 3, "lines": 8, "is_repeat": false, "serv_lines": ["Nepoznato", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2026}, {"name": "European Bank for Reconstruction and Development, Marko Čolović", "rev": 2503800.0, "invoiced": 0.0, "orders": 1, "lines": 1, "is_repeat": true, "serv_lines": ["RAZVOJ BIZNISA"], "first_year": 2025}, {"name": "Mona Fashion d.o.o. Beograd-Stari grad, Ivana Milosavljević", "rev": 1930356.0, "invoiced": 918000.0, "orders": 1, "lines": 8, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE", "RAZVOJ VEŠTINA"], "first_year": 2024}, {"name": "BANCA INTESA AD BEOGRAD, Sandra Lazarevic", "rev": 1800000.0, "invoiced": 540000.0, "orders": 1, "lines": 4, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2025}, {"name": "UNIQA NEŽIVOTNO OSIGURANJE ADO, Sonja Marić", "rev": 1800000.0, "invoiced": 540000.0, "orders": 1, "lines": 4, "is_repeat": false, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2026}, {"name": "MOVEM & CO, Tamara Vukosavljević", "rev": 1800000.0, "invoiced": 540000.0, "orders": 1, "lines": 4, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2025}, {"name": "REPRESENT SYSTEM D.O.O. BEOGRAD", "rev": 1800000.0, "invoiced": 540000.0, "orders": 1, "lines": 4, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2024}, {"name": "KONZUL PREDUZEĆE ZA SPOLJNU I UNUTRAŠNJU TRGOVINU DOO NOVI SAD, Marko Slijepcevic", "rev": 1789750.0, "invoiced": 861600.0, "orders": 2, "lines": 8, "is_repeat": true, "serv_lines": ["Nepoznato", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "PREDUZEĆE AAA-1 RENT DOO BEOGRAD-STARI GRAD, Olga Milićević", "rev": 1730400.0, "invoiced": 360000.0, "orders": 2, "lines": 8, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2024}, {"name": "Intelisale d.o.o. Beograd-Savski Venac, Nemanja Malisic", "rev": 1665000.0, "invoiced": 457200.0, "orders": 4, "lines": 7, "is_repeat": true, "serv_lines": ["Nepoznato", "POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE"], "first_year": 2025}, {"name": "METALAC AKCIONARSKO DRUŠTVO, GORNJI MILANOVAC", "rev": 1615000.0, "invoiced": 816000.0, "orders": 2, "lines": 5, "is_repeat": true, "serv_lines": ["RAZVOJ KARIJERE"], "first_year": 2023}, {"name": "ICT HUB D.O.O., BEOGRAD", "rev": 1614560.0, "invoiced": 1705352.0, "orders": 2, "lines": 2, "is_repeat": true, "serv_lines": ["RAZVOJ BIZNISA"], "first_year": 2023}, {"name": "NOVA BEBE, Dunja Jovanić", "rev": 1530000.0, "invoiced": 734400.0, "orders": 1, "lines": 7, "is_repeat": false, "serv_lines": ["RAZVOJ BIZNISA"], "first_year": 2026}, {"name": "MATIKON KD JAGODINA, Milan Radović", "rev": 1490000.0, "invoiced": 930000.0, "orders": 1, "lines": 7, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "ALPROS DOO, Mladen Aleksić", "rev": 1380000.0, "invoiced": 936000.0, "orders": 2, "lines": 4, "is_repeat": true, "serv_lines": ["POVEZIVANJE TIMOVA", "RAZVOJ KARIJERE"], "first_year": 2025}, {"name": "PROHROM CACAK, Boško Vujičić", "rev": 1375200.0, "invoiced": 334800.0, "orders": 7, "lines": 17, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE", "RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2024}, {"name": "ARKADIA, Gabrijela Brujić", "rev": 1356600.0, "invoiced": 695520.0, "orders": 5, "lines": 9, "is_repeat": true, "serv_lines": ["RAZVOJ BIZNISA", "RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2024}, {"name": "EMS AD BEOGRAD, Bojan Ranković", "rev": 1350000.0, "invoiced": 720000.0, "orders": 1, "lines": 7, "is_repeat": true, "serv_lines": ["RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "DOO PIP NOVI SAD, Sanja Mučibabić", "rev": 1315800.0, "invoiced": 391680.0, "orders": 2, "lines": 7, "is_repeat": true, "serv_lines": ["RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "Roboprogram DOO, Vladimir Buha", "rev": 1282000.0, "invoiced": 374400.0, "orders": 3, "lines": 6, "is_repeat": true, "serv_lines": ["Nepoznato", "POSLOVNO POVEZIVANJE", "RAZVOJ KARIJERE"], "first_year": 2025}, {"name": "MCM 965 DOO BEOGRAD, Marko Matanović", "rev": 1272000.0, "invoiced": 743040.0, "orders": 2, "lines": 7, "is_repeat": true, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2025}, {"name": "MOZZART DOO BEOGRAD (PALILULA), Marija Božović", "rev": 1264800.0, "invoiced": 1517760.0, "orders": 1, "lines": 1, "is_repeat": true, "serv_lines": ["RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "LILLY DROGERIE DOO BEOGRAD", "rev": 1248000.0, "invoiced": 576000.0, "orders": 1, "lines": 7, "is_repeat": true, "serv_lines": ["RAZVOJ VEŠTINA"], "first_year": 2024}, {"name": "PREDUZEĆE ZA PROIZVODNJU PROMET I USLUGE FABBRICA D.O.O. BEOGRAD (ZEMUN), Mirjana Nikolić", "rev": 1224000.0, "invoiced": 345600.0, "orders": 2, "lines": 8, "is_repeat": true, "serv_lines": ["RAZVOJ BIZNISA"], "first_year": 2025}, {"name": "Yemora doo, Sanja Vasiljević", "rev": 1152000.0, "invoiced": 691200.0, "orders": 1, "lines": 2, "is_repeat": false, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2026}, {"name": "PRIVREDNO DRUŠTVO NA VELIKO I MALO PROAL DOO, PROKUPLJE, Jasna Đokić", "rev": 1110000.0, "invoiced": 300000.0, "orders": 2, "lines": 5, "is_repeat": true, "serv_lines": ["RAZVOJ KARIJERE", "RAZVOJ VEŠTINA"], "first_year": 2025}, {"name": "Jelena Trninić", "rev": 1032000.0, "invoiced": 374400.0, "orders": 2, "lines": 6, "is_repeat": false, "serv_lines": ["POSLOVNO POVEZIVANJE"], "first_year": 2026}], "created_trend": {"2024-01": 189, "2024-02": 124, "2024-03": 171, "2024-04": 77, "2024-05": 78, "2024-06": 107, "2024-07": 156, "2024-08": 86, "2024-09": 82, "2024-10": 122, "2024-11": 71, "2024-12": 255, "2025-01": 153, "2025-02": 132, "2025-03": 112, "2025-04": 136, "2025-05": 100, "2025-06": 150, "2025-07": 131, "2025-08": 88, "2025-09": 107, "2025-10": 104, "2025-11": 102, "2025-12": 179, "2026-01": 140, "2026-02": 151, "2026-03": 129, "2026-04": 94}};
+
+const fmt = (n, opts = {}) => {
+  if (n == null || isNaN(n)) return '—';
+  const { unit = 'M', decimals = 1, suffix = '' } = opts;
+  if (unit === 'M') return (n / 1e6).toLocaleString('sr-RS', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + 'M' + suffix;
+  if (unit === 'k') return (n / 1e3).toLocaleString('sr-RS', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + 'k' + suffix;
+  return n.toLocaleString('sr-RS', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + suffix;
+};
+const pct = (n, decimals = 0) => (n == null || isNaN(n)) ? '—' : (n * 100).toFixed(decimals) + '%';
+const fmtRSD = (n) => {
+  if (n == null || isNaN(n)) return '—';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(0) + 'k';
+  return n.toFixed(0);
+};
+
+const COLORS = {
+  ugovoreno: '#d4a574', fakturisano: '#7fb573', ponude: '#6b9bd1',
+  draft: '#a37cc2', sent: '#6b9bd1',
+  pipeline: '#a37cc2', plan: '#3a3a42', py: '#6a6a72',
+  bad: '#d97a7a', warn: '#d4a574', good: '#7fb573',
+  'RAZVOJ BIZNISA': '#d4a574', 'RAZVOJ KARIJERE': '#6b9bd1',
+  'RAZVOJ VEŠTINA': '#a37cc2', 'POSLOVNO POVEZIVANJE': '#7fb573',
+  'POVEZIVANJE TIMOVA': '#d97a7a', 'POMOĆNO': '#6a6a72', 'Nepoznato': '#6a6a72',
+  'Mešovito (godišnja saradnja)': '#9a8a72',
+};
+
+Chart.defaults.color = '#a4a4ac';
+Chart.defaults.borderColor = '#2a2a30';
+Chart.defaults.font.family = 'Inter, sans-serif';
+Chart.defaults.font.size = 11;
+Chart.defaults.plugins.tooltip.backgroundColor = '#1c1c20';
+Chart.defaults.plugins.tooltip.borderColor = '#3a3a42';
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.tooltip.padding = 12;
+
+// 00 SUMMARY
+(() => {
+  const h = D.hero, m = D.master;
+  document.getElementById('h-ugovoreno').textContent = fmt(h.ugovoreno_acc);
+  document.getElementById('h-orders').textContent = h.orders_count.toLocaleString('sr-RS');
+  document.getElementById('h-customers').textContent = h.customers_count.toLocaleString('sr-RS');
+  document.getElementById('h-fakturisano').textContent = fmt(h.fakturisano);
+  const fakt_pct = h.ugovoreno_acc ? (h.fakturisano / h.ugovoreno_acc * 100).toFixed(0) : '—';
+  document.getElementById('h-fakturisano-pct').textContent = fakt_pct + '%';
+  document.getElementById('h-ponude-total').textContent = fmt(h.ponude_total);
+  document.getElementById('h-ponude-breakdown').innerHTML = `<b>${fmt(h.sent_amount)}</b> sent + <b>${fmt(h.draft_amount)}</b> draft (${h.sent_count}+${h.draft_count} linija)`;
+  
+  const churnLoyalRev = D.churned_2025_in_2024_total.rev;
+  const churnLoyalCount = D.churned_2025_in_2024_total.count;
+  document.getElementById('h-churn').textContent = fmt(churnLoyalRev);
+  document.getElementById('h-churn-count').textContent = churnLoyalCount;
+  
+  const plan = m.PLAN_2026_basic;
+  const plan_pct = h.ugovoreno_acc / plan;
+  const py_delta = (h.ugovoreno_acc - m.PY_2025_basic) / m.PY_2025_basic;
+  const deltaEl = document.getElementById('h-ugovoreno-delta');
+  deltaEl.innerHTML = `<b>${pct(plan_pct, 0)}</b> plana &middot; <b>${pct(py_delta, 0)}</b> vs PY`;
+  deltaEl.classList.add(py_delta >= 0 ? 'pos' : 'neg');
+  
+  const sol_acc = h.ugovoreno_acc, master_acc = m.ACC_2026_basic_master;
+  if (Math.abs(master_acc - sol_acc) > 0.5e6) {
+    document.getElementById('data-discrepancy').innerHTML = `<br><br>Master pregled prikazuje ACC = <b>${fmt(master_acc)}</b>, SOL agregacija = <b>${fmt(sol_acc)}</b>.`;
+  } else {
+    document.getElementById('data-discrepancy').innerHTML = `<br><br>SOL agregacija (<b>${fmt(sol_acc)}</b>) usklađena sa Master pregledom (<b>${fmt(master_acc)}</b>).`;
+  }
+  
+  const Q = D.quarters;
+  const h2_pipe = (Q.Q3.pipeline_total + Q.Q4.pipeline_total);
+  const h2_plan = (Q.Q3.plan + Q.Q4.plan);
+  const h2_pct = (h2_pipe / h2_plan * 100).toFixed(0);
+  const py_change = ((h.ugovoreno_acc - m.PY_2025_basic) / m.PY_2025_basic * 100);
+  
+  const intro = `Stanje na <b>29.04.2026</b>: ugovoreno <b>${fmt(h.ugovoreno_acc)} RSD</b> (${pct(plan_pct, 0)} plana, ${py_change >= 0 ? '+' : ''}${py_change.toFixed(0)}% vs PY). Pipeline (sale + ponude) iznosi <b>${fmt(h.pipeline_total)} RSD</b>, što je <b>${pct(h.pipeline_total / plan, 0)} godišnjeg plana</b>. <b style="color:var(--bad)">Glavni rizik: H2 (Q3+Q4) — pipeline pokriva samo ${h2_pct}% plana drugog polugodišta.</b> Šire moguće: <b>${h.crm_active_count} aktivnih CRM prilika</b> (~${fmt(h.pipeline_crm_only)} potencijala) + <b>${churnLoyalCount} lojalnih kupaca iz 2024+2025</b> bez ugovora 2026 (${fmt(churnLoyalRev)} prošlogodišnjeg prihoda).`;
+  document.getElementById('summary-intro').innerHTML = intro;
+})();
+
+// 01 PLAN VS ACC
+(() => {
+  const data = D.plan_vs_acc;
+  new Chart(document.getElementById('ch-plan-vs-acc'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.line),
+      datasets: [
+        { label: 'PY 2025', data: data.map(d => d.py / 1e6), backgroundColor: COLORS.py, borderRadius: 1 },
+        { label: 'Plan 2026', data: data.map(d => d.plan / 1e6), backgroundColor: COLORS.plan, borderRadius: 1 },
+        { label: 'ACC 2026', data: data.map(d => d.acc / 1e6), backgroundColor: COLORS.ugovoreno, borderRadius: 1 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { font: { size: 10 } } }, y: { title: { display: true, text: 'M RSD' } } }
+    }
+  });
+  new Chart(document.getElementById('ch-acc-share'), {
+    type: 'doughnut',
+    data: { labels: data.map(d => d.line),
+      datasets: [{ data: data.map(d => d.acc / 1e6), backgroundColor: data.map(d => COLORS[d.line] || '#6a6a72'), borderColor: '#0a0a0b', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '55%',
+      plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 12 } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + c.parsed.toFixed(1) + 'M' } } } }
+  });
+  
+  const tbl = '<div class="table-box"><table><thead><tr><th>Servisna linija</th><th class="r">PY 2025</th><th class="r">Plan 2026</th><th class="r">ACC 2026</th><th class="r">% plana</th><th class="r">Gap</th><th>Progres</th></tr></thead><tbody>' +
+    data.map(d => {
+      const c = d.pct_of_plan >= 0.7 ? 'good' : d.pct_of_plan >= 0.4 ? 'warn' : 'bad';
+      return `<tr><td class="label">${d.line}</td><td class="r mono muted">${fmt(d.py)}</td><td class="r mono">${fmt(d.plan)}</td><td class="r mono"><b>${fmt(d.acc)}</b></td><td class="r mono">${pct(d.pct_of_plan, 0)}</td><td class="r mono" style="color:${d.gap > 0 ? 'var(--bad)' : 'var(--good)'}">${(d.gap >= 0 ? '−' : '+')}${fmt(Math.abs(d.gap))}</td><td><div class="progress"><div class="progress-fill ${c}" style="width:${Math.min(d.pct_of_plan*100, 100)}%"></div></div></td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  document.getElementById('plan-vs-acc-table-wrap').innerHTML = tbl;
+})();
+
+// 02 KVARTALI
+(() => {
+  const Q = D.quarters;
+  const cur = D.meta.current_quarter;
+  const status = (q, qd) => {
+    const qNum = parseInt(q.slice(1));
+    if (qNum < cur) return 'završen · ' + pct(qd.pct_of_plan, 0) + ' plana';
+    if (qNum === cur) return 'u toku · pipeline ' + pct(qd.pipeline_to_plan_pct, 0) + ' plana';
+    if (qd.pipeline_to_plan_pct >= 0.7) return 'na putu · ' + pct(qd.pipeline_to_plan_pct, 0);
+    if (qd.pipeline_to_plan_pct >= 0.4) return 'pažnja · ' + pct(qd.pipeline_to_plan_pct, 0);
+    return 'rizik · ' + pct(qd.pipeline_to_plan_pct, 0);
+  };
+  const qClass = (q, qd) => {
+    const qNum = parseInt(q.slice(1));
+    if (qNum < cur) return 'q-done';
+    if (qNum === cur) return 'q-current';
+    if (qd.pipeline_to_plan_pct >= 0.7) return '';
+    if (qd.pipeline_to_plan_pct >= 0.4) return 'q-warn';
+    return 'q-risk';
+  };
+  
+  const cards = ['Q1', 'Q2', 'Q3', 'Q4'].map(q => {
+    const qd = Q[q];
+    const total = qd.plan;
+    const accW = (qd.acc_from_sol / total * 100).toFixed(1);
+    const sentW = (qd.ponude_total / total * 100).toFixed(1);
+    const gapW = Math.max(0, 100 - parseFloat(accW) - parseFloat(sentW)).toFixed(1);
+    return `<div class="qcard ${qClass(q, qd)}">
+      <div class="q-name">${q}</div>
+      <div class="q-status">${status(q, qd)}</div>
+      <div class="q-line"><span class="lab">PY 2025</span><span class="val">${fmt(qd.py)}</span></div>
+      <div class="q-line"><span class="lab">Plan</span><span class="val">${fmt(qd.plan)}</span></div>
+      <div class="q-line"><span class="lab">ACC (sale)</span><span class="val">${fmt(qd.acc_from_sol)}</span></div>
+      <div class="q-line"><span class="lab">U ponudi</span><span class="val" style="color:var(--info)">${fmt(qd.ponude_total)}</span></div>
+      <div class="q-line"><span class="lab">Pipeline</span><span class="val"><b>${fmt(qd.pipeline_total)}</b></span></div>
+      <div class="q-line"><span class="lab">Gap to plan</span><span class="val ${qd.pipeline_total < qd.plan ? 'neg' : 'pos'}">${qd.pipeline_total < qd.plan ? '−' : '+'}${fmt(Math.abs(qd.plan - qd.pipeline_total))}</span></div>
+      <div class="q-bar">
+        <span style="width:${accW}%;background:${COLORS.ugovoreno};"></span>
+        <span style="width:${sentW}%;background:${COLORS.ponude};"></span>
+        <span style="width:${gapW}%;background:transparent;"></span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('quarters-strip').innerHTML = cards;
+  
+  new Chart(document.getElementById('ch-quarters'), {
+    type: 'bar',
+    data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+      datasets: [
+        { label: 'ACC (sale)', data: ['Q1','Q2','Q3','Q4'].map(q => Q[q].acc_from_sol / 1e6), backgroundColor: COLORS.ugovoreno, borderRadius: 1, stack: 's' },
+        { label: 'U ponudi (sent + draft)', data: ['Q1','Q2','Q3','Q4'].map(q => Q[q].ponude_total / 1e6), backgroundColor: COLORS.ponude, borderRadius: 1, stack: 's' },
+        { label: 'Plan', data: ['Q1','Q2','Q3','Q4'].map(q => Q[q].plan / 1e6), backgroundColor: 'transparent', borderColor: COLORS.plan, borderWidth: 2, type: 'line', tension: 0, pointRadius: 5, pointBackgroundColor: COLORS.plan, fill: false },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: false, title: { display: true, text: 'M RSD' } } } }
+  });
+  
+  new Chart(document.getElementById('ch-quarters-cov'), {
+    type: 'bar',
+    data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+      datasets: [
+        { label: 'ACC %', data: ['Q1','Q2','Q3','Q4'].map(q => Q[q].acc_from_sol / Q[q].plan * 100), backgroundColor: COLORS.ugovoreno, borderRadius: 1, stack: 's' },
+        { label: 'U ponudi %', data: ['Q1','Q2','Q3','Q4'].map(q => Q[q].ponude_total / Q[q].plan * 100), backgroundColor: COLORS.ponude, borderRadius: 1, stack: 's' },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true, suggestedMax: 100, title: { display: true, text: '% plana' } } } }
+  });
+  
+  const Q34 = (Q.Q3.pipeline_total + Q.Q4.pipeline_total);
+  const Q34plan = (Q.Q3.plan + Q.Q4.plan);
+  const h2gap = Q34plan - Q34;
+  document.getElementById('q-warning').innerHTML = `<b>H2 (Q3+Q4) — glavni rizik 2026.</b> Trenutni pipeline pokriva samo <b>${pct(Q34/Q34plan, 0)}</b> plana drugog polugodišta — gap je <b style="color:var(--bad)">${fmt(h2gap)}</b>. Glavni izvori za zatvaranje: (a) ${D.churned_2025_in_2024_total.count} lojalnih kupaca iz 2024+2025 koji nemaju ugovor 2026 (${fmt(D.churned_2025_in_2024_total.rev)} 2025 prihoda), (b) ${D.crm_clean_buckets.fresh.all_count + D.crm_clean_buckets.stale_60_180.all_count} aktivnih CRM prilika, (c) MEMBA Modul 1 — 2026/2028 koji tek startuje.`;
+})();
+
+// 03 MESEČNI
+(() => {
+  const m = D.month_profile;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Avg', 'Sep', 'Okt', 'Nov', 'Dec'];
+  new Chart(document.getElementById('ch-month'), {
+    type: 'bar',
+    data: { labels: months,
+      datasets: [
+        { label: 'Ugovoreno', data: Object.values(m).map(v => v.ugovoreno / 1e6), backgroundColor: COLORS.ugovoreno, borderRadius: 1, stack: 'a' },
+        { label: 'U ponudi (sent + draft)', data: Object.values(m).map(v => v.ponude_total / 1e6), backgroundColor: COLORS.ponude, borderRadius: 1, stack: 'a' },
+        { label: 'Fakturisano', data: Object.values(m).map(v => v.fakturisano / 1e6), backgroundColor: COLORS.fakturisano, borderColor: COLORS.fakturisano, borderWidth: 2, type: 'line', tension: 0.3, fill: false, pointRadius: 4 },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: false, title: { display: true, text: 'M RSD' } } } }
+  });
+})();
+
+// 04 TRI TOKA
+(() => {
+  const sf = D.sales_funnel;
+  const sf_html = `
+    <div class="funnel-row" style="border-left-color: var(--good)">
+      <div class="label">Sale (ugovoreno)<small>SOL status=sale</small></div>
+      <div class="vals"><span class="v-num">${fmt(sf.sale)}</span><span class="v-count">${sf.sale_count} linija</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--info)">
+      <div class="label">Sent (poslata ponuda)<small>SOL status=sent</small></div>
+      <div class="vals"><span class="v-num">${fmt(sf.sent)}</span><span class="v-count">${sf.sent_count} linija</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--c3)">
+      <div class="label">Draft (u izradi)<small>SOL status=draft — uračunato u pipeline</small></div>
+      <div class="vals"><span class="v-num">${fmt(sf.draft)}</span><span class="v-count">${sf.draft_count} linija</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--bad)">
+      <div class="label">Cancel (otkazano)<small>SOL status=cancel</small></div>
+      <div class="vals"><span class="v-num">${fmt(sf.cancel)}</span><span class="v-count">${sf.cancel_count} linija</span></div>
+    </div>`;
+  document.getElementById('sales-funnel').innerHTML = sf_html;
+  
+  const cb = D.crm_clean_buckets;
+  const cf_html = `
+    <div class="funnel-row" style="border-left-color: var(--good)">
+      <div class="label">Sveže (&lt;60 dana)<small>aktivne, fokusirati napor</small></div>
+      <div class="vals"><span class="v-num">${fmt(cb.fresh.total_rev)}</span><span class="v-count">${cb.fresh.all_count} prilika</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--warn)">
+      <div class="label">Za reaktivaciju (60-180d)<small>vredne, treba follow-up</small></div>
+      <div class="vals"><span class="v-num">${fmt(cb.stale_60_180.total_rev)}</span><span class="v-count">${cb.stale_60_180.all_count} prilika</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--bad)">
+      <div class="label">Za čišćenje (&gt;180d)<small>kandidati za diskvalifikaciju</small></div>
+      <div class="vals"><span class="v-num">${fmt(cb.old_180_plus.total_rev)}</span><span class="v-count">${cb.old_180_plus.all_count} prilika</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--text-3); opacity: 0.6">
+      <div class="label">Osvojeno (CRM bez SO)<small>za prebacivanje u SOL</small></div>
+      <div class="vals"><span class="v-num">${fmt(D.crm_won.rev)}</span><span class="v-count">${D.crm_won.count} prilika</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--text-3); opacity: 0.4">
+      <div class="label">Lost<small>arhiva</small></div>
+      <div class="vals"><span class="v-num">${fmt(D.crm_lost.rev)}</span><span class="v-count">${D.crm_lost.count} prilika</span></div>
+    </div>`;
+  document.getElementById('crm-funnel').innerHTML = cf_html;
+  
+  const cl = D.churned_2025_in_2024_total;
+  const c25 = D.churned_2025_only_total;
+  const c24 = D.churned_2024_only_total;
+  const reactPotential = cl.rev * 0.4 + c25.rev * 0.25;
+  const reactHtml = `
+    <div class="funnel-row" style="border-left-color: var(--bad)">
+      <div class="label">Lojalni 24+25 bez 26<small>najveći prioritet</small></div>
+      <div class="vals"><span class="v-num">${fmt(cl.rev)}</span><span class="v-count">${cl.count} kupaca</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--warn)">
+      <div class="label">Samo 2025 bez 26<small>nedavni klijenti</small></div>
+      <div class="vals"><span class="v-num">${fmt(c25.rev)}</span><span class="v-count">${c25.count} kupaca</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--info)">
+      <div class="label">Samo 2024<small>stara baza</small></div>
+      <div class="vals"><span class="v-num">${fmt(c24.rev)}</span><span class="v-count">${c24.count} kupaca</span></div>
+    </div>
+    <div class="funnel-row" style="border-left-color: var(--good); background: var(--bg-2);">
+      <div class="label">Realna reaktivacija<small>40% lojalnih + 25% samo 2025</small></div>
+      <div class="vals"><span class="v-num">${fmt(reactPotential)}</span><span class="v-count">~est. potencijal</span></div>
+    </div>`;
+  document.getElementById('reactivation-funnel').innerHTML = reactHtml;
+})();
+
+// 05 PIPELINE Q × LINE
+(() => {
+  const sp = D.sales_pipeline;
+  const lines = ['RAZVOJ BIZNISA', 'RAZVOJ KARIJERE', 'RAZVOJ VEŠTINA', 'POSLOVNO POVEZIVANJE', 'POVEZIVANJE TIMOVA', 'POMOĆNO'];
+  const datasets = lines.map(ln => ({
+    label: ln,
+    data: ['Q1', 'Q2', 'Q3', 'Q4'].map(q => {
+      const qd = sp[q] || {};
+      return ((qd.sale_by_line && qd.sale_by_line[ln] || 0) + (qd.proposal_by_line && qd.proposal_by_line[ln] || 0)) / 1e6;
+    }),
+    backgroundColor: COLORS[ln] || '#6a6a72', borderRadius: 1, stack: 'a'
+  }));
+  new Chart(document.getElementById('ch-pipe-q-line'), {
+    type: 'bar', data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'M RSD' } } } }
+  });
+  
+  let tablesHtml = '';
+  ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => {
+    const qd = sp[q] || {};
+    const lineRows = lines.map(ln => {
+      const sale = (qd.sale_by_line && qd.sale_by_line[ln]) || 0;
+      const prop = (qd.proposal_by_line && qd.proposal_by_line[ln]) || 0;
+      const total = sale + prop;
+      if (total === 0) return null;
+      return { ln, sale, prop, total };
+    }).filter(Boolean);
+    if (!lineRows.length) return;
+    lineRows.sort((a, b) => b.total - a.total);
+    tablesHtml += `<div style="margin-bottom:16px;"><h3 class="sub">${q} — pipeline po liniji</h3><div class="table-box"><table>
+      <thead><tr><th>Servisna linija</th><th class="r">Sale</th><th class="r">U ponudi</th><th class="r">Total</th></tr></thead>
+      <tbody>${lineRows.map(r => `<tr><td class="label">${r.ln}</td><td class="r mono">${fmt(r.sale)}</td><td class="r mono" style="color:var(--info)">${fmt(r.prop)}</td><td class="r mono"><b>${fmt(r.total)}</b></td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+  });
+  document.getElementById('pipe-by-q-line-tables').innerHTML = tablesHtml;
+})();
+
+// P.01
+(() => {
+  const data = D.plan_vs_acc;
+  const html = data.map(d => {
+    const c = d.pct_of_plan >= 0.7 ? 'good' : d.pct_of_plan >= 0.4 ? 'warn' : 'bad';
+    const pyDelta = d.py ? ((d.acc - d.py) / d.py * 100) : 0;
+    const pyDeltaCol = pyDelta >= 0 ? 'good' : 'bad';
+    return `<div class="panel" style="border-left:3px solid ${COLORS[d.line]};margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:16px;">
+        <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:600;">${d.line}</div>
+        <div style="font-size:12px;color:var(--text-3);">PY: <b style="color:var(--text-2)" class="mono">${fmt(d.py)}</b> &middot; PLAN: <b style="color:var(--text-2)" class="mono">${fmt(d.plan)}</b> &middot; ACC: <b style="color:var(--text)" class="mono">${fmt(d.acc)}</b></div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
+          <span>${pct(d.pct_of_plan, 0)} plana</span>
+          <span style="color:var(--${pyDeltaCol})">vs PY ${pyDelta >= 0 ? '+' : ''}${pyDelta.toFixed(0)}%</span>
+        </div>
+        <div class="progress"><div class="progress-fill ${c}" style="width:${Math.min(d.pct_of_plan*100, 100)}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('service-lines-detail').innerHTML = html;
+})();
+
+// P.02 — service line recos with NEW line leads
+(() => {
+  const data = D.plan_vs_acc;
+  const leads = D.meta.line_leads || {};
+  
+  const recos = {
+    'RAZVOJ BIZNISA': {
+      status: 'Najveći plan (86M) i najveći apsolutni gap (38M). ACC = 56%. <b>Bolji Biznis 2028</b> generacija je u regrutaciji — glavna mašina linije.',
+      h2_focus: 'BB programi za Q3/Q4 + Konsalting (Poslovno savetovanje) sa repeat klijentima.',
+      actions: [
+        '<b>BB 2028 zatvoriti generaciju do 30. juna</b> — trenutno više prilika u Brief/Ponuda fazi',
+        'Konsalting projekti — eskalirati ako ima blokada na strani klijenta',
+        'Cross-sell na BB Paket III (zaboravljen) — predložiti postojećim BB 2026 polaznicima',
+        'Sponzorstva: outreach ka top 20 sponzora iz 2024/2025',
+      ]
+    },
+    'RAZVOJ KARIJERE': {
+      status: 'ACC = 68%, najjača trakcija. <b>MEMBA</b> moduli su stabilni. MEMBA 2028 i BLS 2026/27 su rizik za H2.',
+      h2_focus: 'MEMBA Modul 1 2026/2028 + BLS jesenja generacija + LŠB.',
+      actions: [
+        '<b>MEMBA 2028 — kritično</b>: pojačati outreach kroz alumni mrežu i Vivaldi forume',
+        'BLS jesenja generacija (oktobar) — pipeline se pravi sad. Krenuti email kampanju sa BLS 2025 alumnima',
+        'OMP — solidno. Push-uj na "u zakasneloj prijavi" za one koji su tražili u 2025',
+        'Studijska putovanja: Šangaj i Lozana — provericiti grupe',
+      ]
+    },
+    'RAZVOJ VEŠTINA': {
+      status: 'ACC = 46%. IH (Korporativni programi) je glavni nosilac, ali H2 ima ozbiljnu rupu.',
+      h2_focus: 'In-house korporativni programi za top 30 kompanija + SP modula sa popunom.',
+      actions: [
+        '<b>IH outreach za H2</b>: ciljati 30 najvećih korporativnih klijenata 2024+2025',
+        'SP modula — pregled koji moduli imaju &lt;50% plana i mogu se otkazati ili spojiti',
+        'Cross-sell IH klijentima: posle prvog ciklusa predložiti drugu temu',
+        '<b>Prijavni rok za jesen</b>: nedeljni follow-up po klijentima sa istorijom IH',
+      ]
+    },
+    'POSLOVNO POVEZIVANJE': {
+      status: 'ACC = 58%. Vivaldi forumi su sezonski stabilni. <b>Sponzorstvo komponenta nosi rizik</b> — dugačak ciklus akvizicije.',
+      h2_focus: 'Sponzorska akvizicija za Letnji i Jesenji Vivaldi + BB Weekend.',
+      actions: [
+        '<b>Sponzorska kampanja jesen</b>: 5 najvažnijih sponzora 2025 + 10 novih targeta',
+        'Online komponenta foruma — slabe konverzije. Preispitati cenu ili paketovanje',
+        'Godišnja karta Vivaldi — repeat baza alumna. Direktan email + telefon',
+        'Letnji Vivaldi Forum — još ~2 meseca, sponzorstva su 0 vs plan 6M. Akutno',
+      ]
+    },
+    'POVEZIVANJE TIMOVA': {
+      status: 'ACC = 64%, vodeći. Najmanja linija (12M plan) ali najpouzdanija — <b>Timske radionice</b> su stabilan generator.',
+      h2_focus: 'Cross-sell prema postojećim IH klijentima + održavanje ritma timskih radionica.',
+      actions: [
+        'Cross-sell: IH (Razvoj veština) klijenti imaju prirodan prelaz ka Timskim radionicama',
+        '<b>Top Leadership Workshop</b> — visoka marža, samo 1 prijava. Ciljati C-level',
+        'H2 plan je niži nego H1 — ima prostora za upselling',
+      ]
+    }
+  };
+  
+  const html = data.map(d => {
+    const r = recos[d.line];
+    if (!r) return '';
+    const lead = leads[d.line] || '—';
+    return `<div class="reco-block" style="border-left-color: ${COLORS[d.line]};">
+      <h4>${d.line}</h4>
+      <div class="lead-info">Vođa linije: <b>${lead}</b> &middot; ACC ${pct(d.pct_of_plan, 0)} plana &middot; Gap ${fmt(d.gap)}</div>
+      <p style="color:var(--text-2);font-size:13px;line-height:1.6;margin-bottom:12px;">${r.status}</p>
+      <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.1em;font-weight:600;margin-bottom:10px;">H2 fokus: ${r.h2_focus}</div>
+      <ul>${r.actions.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+  document.getElementById('service-recos').innerHTML = html;
+})();
+
+// T.01
+(() => {
+  const h = D.history;
+  const years = Object.keys(h).sort();
+  const lines = ['RAZVOJ BIZNISA', 'RAZVOJ KARIJERE', 'RAZVOJ VEŠTINA', 'POSLOVNO POVEZIVANJE', 'POVEZIVANJE TIMOVA', 'POMOĆNO'];
+  new Chart(document.getElementById('ch-history'), {
+    type: 'bar',
+    data: { labels: years,
+      datasets: lines.map(ln => ({ label: ln, data: years.map(y => (h[y][ln] || 0) / 1e6),
+        backgroundColor: COLORS[ln] || '#6a6a72', borderRadius: 1, stack: 'a' })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'M RSD' } } } }
+  });
+})();
+
+// T.02
+(() => {
+  const t = D.created_trend;
+  const keys = Object.keys(t).sort().filter(k => k >= '2024-01');
+  new Chart(document.getElementById('ch-trend'), {
+    type: 'line',
+    data: { labels: keys,
+      datasets: [{ label: 'Nove CRM prilike', data: keys.map(k => t[k]),
+        borderColor: COLORS.pipeline, backgroundColor: 'rgba(163, 124, 194, 0.15)',
+        fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { autoSkip: true, maxTicksLimit: 16, font: { size: 10 } } }, y: { title: { display: true, text: 'Broj prilika' } } },
+      plugins: { legend: { display: false } } }
+  });
+})();
+
+// S.01
+(() => {
+  const s = D.sellers_active;
+  s.sort((a, b) => b.pipeline_total - a.pipeline_total);
+  new Chart(document.getElementById('ch-sellers'), {
+    type: 'bar',
+    data: { labels: s.map(x => x.name),
+      datasets: [
+        { label: 'Ugovoreno', data: s.map(x => x.ugovoreno / 1e6), backgroundColor: COLORS.ugovoreno, borderRadius: 1, stack: 's' },
+        { label: 'Sent', data: s.map(x => x.sent_amount / 1e6), backgroundColor: COLORS.sent, borderRadius: 1, stack: 's' },
+        { label: 'Draft', data: s.map(x => x.draft_amount / 1e6), backgroundColor: COLORS.draft, borderRadius: 1, stack: 's' },
+        { label: 'Fakturisano (overlay)', data: s.map(x => x.fakturisano / 1e6), backgroundColor: COLORS.fakturisano, borderRadius: 1, stack: 'f' },
+      ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: false, title: { display: true, text: 'M RSD' } } } }
+  });
+  
+  const tbl = '<div class="table-box"><table>' +
+    '<thead><tr><th>Prodavac</th><th class="r">Ugovoreno</th><th class="r">Fakt.</th><th class="r">% fakt.</th><th class="r">Sent</th><th class="r">Draft</th><th class="r">Pipeline</th><th class="r">Otkaz.</th><th class="r">Naloga</th><th class="r">Avg</th></tr></thead>' +
+    '<tbody>' +
+    s.map(x => `<tr>
+      <td class="label">${x.name}</td>
+      <td class="r mono"><b>${fmt(x.ugovoreno)}</b></td>
+      <td class="r mono">${fmt(x.fakturisano)}</td>
+      <td class="r mono">${pct(x.fakturisano_pct, 0)}</td>
+      <td class="r mono" style="color:var(--info)">${fmt(x.sent_amount)}</td>
+      <td class="r mono" style="color:var(--c3)">${fmt(x.draft_amount)}</td>
+      <td class="r mono"><b>${fmt(x.pipeline_total)}</b></td>
+      <td class="r mono muted">${fmt(x.cancel_basic)}</td>
+      <td class="r mono">${x.orders_count}</td>
+      <td class="r mono">${fmt(x.avg_order_value)}</td>
+    </tr>`).join('') +
+    '</tbody></table></div>';
+  document.getElementById('sellers-table-wrap').innerHTML = tbl;
+})();
+
+// S.02
+(() => {
+  const sp = D.seller_pulse;
+  const leads = D.meta.line_leads || {};
+  const leadByName = {};
+  for (const [line, name] of Object.entries(leads)) {
+    if (!leadByName[name]) leadByName[name] = [];
+    leadByName[name].push(line);
+  }
+  
+  sp.sort((a, b) => {
+    const aS = D.sellers_active.find(x => x.name === a.name);
+    const bS = D.sellers_active.find(x => x.name === b.name);
+    return (bS?.pipeline_total || 0) - (aS?.pipeline_total || 0);
+  });
+  
+  const html = sp.map(p => {
+    const s = D.sellers_active.find(x => x.name === p.name);
+    if (!s) return '';
+    const isLead = leadByName[p.name];
+    const leadLines = isLead ? isLead.map(l => l.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'P.POVEZ.').replace('POVEZIVANJE TIMOVA', 'TIMOVI')).join(' + ') : null;
+    
+    const recsHtml = p.recommendations.map(r => `<div class="rec-item ${r.type}">${r.text}</div>`).join('');
+    
+    return `<div class="seller-card ${isLead ? 'lead-card' : ''}">
+      <div class="seller-name">${p.name}${isLead ? `<span class="lead-tag">Vođa · ${leadLines}</span>` : ''}</div>
+      <div class="seller-meta">${s.orders_count} naloga &middot; ${s.customers_count} kupaca &middot; ${p.sl_count} servisne linije${p.top_line ? ' &middot; Top: ' + p.top_line.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'P.POVEZ.').replace('POVEZIVANJE TIMOVA', 'TIMOVI') : ''}</div>
+      <div class="stats-row">
+        <div class="s-block">
+          <div class="s-label">Pipeline</div>
+          <div class="s-value">${fmt(s.pipeline_total)}</div>
+          <div class="s-sub">${fmt(s.ugovoreno)} sale + ${fmt(s.ponude_total)} u ponudi</div>
+        </div>
+        <div class="s-block">
+          <div class="s-label">Fakturisano</div>
+          <div class="s-value">${pct(s.fakturisano_pct, 0)}</div>
+          <div class="s-sub">${fmt(s.fakturisano)} naplaćeno</div>
+        </div>
+        <div class="s-block">
+          <div class="s-label">Sent / Draft</div>
+          <div class="s-value">${s.sent_count} / ${s.draft_count}</div>
+          <div class="s-sub">${p.stale_sent_count} >30d</div>
+        </div>
+      </div>
+      <div class="recommendations">${recsHtml}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('seller-pulse-grid').innerHTML = html;
+})();
+
+// S.03
+(() => {
+  const hm = D.heatmap;
+  const lines = ['RAZVOJ BIZNISA', 'RAZVOJ KARIJERE', 'RAZVOJ VEŠTINA', 'POSLOVNO POVEZIVANJE', 'POVEZIVANJE TIMOVA', 'POMOĆNO'];
+  const maxVal = Math.max(...hm.flatMap(r => lines.map(ln => r[ln] || 0)));
+  const html = '<table class="heatmap"><thead><tr><th class="row-h">Prodavac</th>' +
+    lines.map(ln => `<th>${ln.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'POSL.POVEZ.').replace('POVEZIVANJE TIMOVA', 'POVEZ.TIM.')}</th>`).join('') +
+    '<th class="r">Total</th></tr></thead><tbody>' +
+    hm.map(r => '<tr><td class="row-l">' + r.seller + '</td>' +
+      lines.map(ln => {
+        const v = r[ln] || 0;
+        const intensity = maxVal > 0 ? v / maxVal : 0;
+        const opacity = v === 0 ? 0 : Math.max(0.15, intensity);
+        const color = COLORS[ln] || '#6a6a72';
+        return `<td><span class="hm-cell" style="background:${color}; color:#0a0a0b; opacity:${opacity};">${v ? fmtRSD(v) : ''}</span></td>`;
+      }).join('') + `<td class="r mono"><b>${fmtRSD(r.total)}</b></td></tr>`
+    ).join('') + '</tbody></table>';
+  document.getElementById('heatmap-wrap').innerHTML = html;
+})();
+
+// S.04
+(() => {
+  const arch = D.sellers_archive, excl = D.sellers_excluded || [], minor = D.sellers_minor || [];
+  const allRows = [];
+  arch.forEach(x => allRows.push({...x, status: x.name === '(Nepoznato)' ? 'Bez prodavca' : 'Arhiva'}));
+  excl.forEach(x => allRows.push({...x, status: 'Isključeno'}));
+  minor.forEach(x => allRows.push({...x, status: 'Manja aktivnost'}));
+  
+  const html = '<div class="table-box"><table>' +
+    '<thead><tr><th>Status</th><th>Prodavac</th><th class="r">Ugovoreno</th><th class="r">Fakturisano</th><th class="r">Naloga</th><th class="r">Linija</th></tr></thead>' +
+    '<tbody>' + allRows.map(x => `<tr class="archive">
+      <td class="muted"><span class="pill">${x.status}</span></td>
+      <td class="label">${x.name}</td>
+      <td class="r mono">${fmt(x.ugovoreno)}</td>
+      <td class="r mono">${fmt(x.fakturisano)}</td>
+      <td class="r mono">${x.orders_count}</td>
+      <td class="r mono">${x.lines}</td>
+    </tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('archive-table-wrap').innerHTML = html;
+})();
+
+// K.01
+(() => {
+  const tc = D.top_customers;
+  const html = '<div class="table-box scroll-y"><table>' +
+    '<thead><tr><th>#</th><th>Kupac</th><th class="c">Tip</th><th class="r">Ugovoreno</th><th class="r">Fakturisano</th><th class="r">Naloga</th><th>Linije</th></tr></thead>' +
+    '<tbody>' + tc.map((x, i) => `<tr>
+      <td class="muted mono">${i+1}</td>
+      <td class="label">${x.name}</td>
+      <td class="c"><span class="pill ${x.is_repeat ? 'good' : 'warn'}">${x.is_repeat ? 'Repeat' : 'Novi'}</span></td>
+      <td class="r mono"><b>${fmt(x.rev)}</b></td>
+      <td class="r mono">${fmt(x.invoiced)}</td>
+      <td class="r mono">${x.orders}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${(x.serv_lines || []).map(sl => `<span class="pill" style="background:${COLORS[sl] || '#6a6a72'};color:#0a0a0b;opacity:0.8;">${sl.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'P.POVEZ').replace('POVEZIVANJE TIMOVA', 'P.TIM')}</span>`).join('')}</div></td>
+    </tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('top-customers-wrap').innerHTML = html;
+})();
+
+// K.02
+(() => {
+  const r = D.repeat_customers;
+  new Chart(document.getElementById('ch-repeat-count'), {
+    type: 'doughnut',
+    data: { labels: ['Repeat', 'Novi'],
+      datasets: [{ data: [r.repeat.count, r.new.count], backgroundColor: [COLORS.good, COLORS.ugovoreno], borderColor: '#0a0a0b', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }
+  });
+  new Chart(document.getElementById('ch-repeat-rev'), {
+    type: 'doughnut',
+    data: { labels: ['Repeat', 'Novi'],
+      datasets: [{ data: [r.repeat.rev / 1e6, r.new.rev / 1e6], backgroundColor: [COLORS.good, COLORS.ugovoreno], borderColor: '#0a0a0b', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => c.label + ': ' + c.parsed.toFixed(1) + 'M RSD' } } } }
+  });
+})();
+
+// K.03
+(() => {
+  const c = D.crm_by_source;
+  const arr = Object.entries(c).map(([k, v]) => ({ src: k, ...v })).sort((a, b) => b.count - a.count);
+  const html = '<div class="table-box"><table>' +
+    '<thead><tr><th>Izvor</th><th class="r">Prilika</th><th class="r">Aktivno</th><th class="r">Osvojeno</th><th class="r">Lost</th><th class="r">Win rate</th><th class="r">Očekivani prihod</th></tr></thead>' +
+    '<tbody>' + arr.map(x => {
+      const wr = x.win_rate;
+      const wrStyle = wr == null ? 'color:var(--text-3)' : wr >= 0.4 ? 'color:var(--good)' : wr >= 0.2 ? 'color:var(--accent)' : 'color:var(--bad)';
+      return `<tr>
+        <td class="label">${x.src}</td>
+        <td class="r mono">${x.count}</td>
+        <td class="r mono">${x.active}</td>
+        <td class="r mono" style="color:var(--good)">${x.won}</td>
+        <td class="r mono" style="color:var(--bad)">${x.lost}</td>
+        <td class="r mono" style="${wrStyle}"><b>${wr == null ? '—' : pct(wr, 0)}</b></td>
+        <td class="r mono">${fmt(x.rev)}</td>
+      </tr>`;
+    }).join('') + '</tbody></table></div>';
+  document.getElementById('channels-wrap').innerHTML = html;
+})();
+
+// R.01
+(() => {
+  const cl = D.churned_2025_in_2024_total, c25 = D.churned_2025_only_total, c24 = D.churned_2024_only_total;
+  document.getElementById('h-churn-loyal').textContent = fmt(cl.rev);
+  document.getElementById('h-churn-loyal-count').textContent = cl.count;
+  document.getElementById('h-churn-25').textContent = fmt(c25.rev);
+  document.getElementById('h-churn-25-count').textContent = c25.count;
+  document.getElementById('h-churn-24').textContent = fmt(c24.rev);
+  document.getElementById('h-churn-24-count').textContent = c24.count;
+  
+  const loyalTable = '<div class="table-box"><table>' +
+    '<thead><tr><th>#</th><th>Kupac</th><th class="r">2024</th><th class="r">2025</th><th class="r">Linija</th><th>Servisne linije 2025</th></tr></thead>' +
+    '<tbody>' + D.churned_2025_in_2024.map((x, i) => `<tr>
+      <td class="muted mono">${i+1}</td>
+      <td class="label">${x.name}</td>
+      <td class="r mono muted">${fmt(x.rev_2024 || 0)}</td>
+      <td class="r mono"><b>${fmt(x.rev_2025)}</b></td>
+      <td class="r mono">${x.lines_2025}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${(x.serv_lines_2025 || []).map(sl => `<span class="pill" style="background:${COLORS[sl] || '#6a6a72'};color:#0a0a0b;opacity:0.8;">${sl.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'P.POVEZ').replace('POVEZIVANJE TIMOVA', 'P.TIM')}</span>`).join('')}</div></td>
+    </tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('churn-loyal-table').innerHTML = loyalTable;
+  
+  const c25Table = '<div class="table-box"><table>' +
+    '<thead><tr><th>#</th><th>Kupac</th><th class="r">2025 prihod</th><th class="r">Linija</th><th>Servisne linije</th></tr></thead>' +
+    '<tbody>' + D.churned_2025_only.map((x, i) => `<tr>
+      <td class="muted mono">${i+1}</td>
+      <td class="label">${x.name}</td>
+      <td class="r mono"><b>${fmt(x.rev_2025)}</b></td>
+      <td class="r mono">${x.lines_2025}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${(x.serv_lines_2025 || []).map(sl => `<span class="pill" style="background:${COLORS[sl] || '#6a6a72'};color:#0a0a0b;opacity:0.8;">${sl.replace('RAZVOJ ', 'R.').replace('POSLOVNO POVEZIVANJE', 'P.POVEZ').replace('POVEZIVANJE TIMOVA', 'P.TIM')}</span>`).join('')}</div></td>
+    </tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('churn-25-table').innerHTML = c25Table;
+})();
+
+// 99
+(() => {
+  const Q = D.quarters;
+  const H2gap = (Q.Q3.plan + Q.Q4.plan) - (Q.Q3.pipeline_total + Q.Q4.pipeline_total);
+  const reactPotential = D.churned_2025_in_2024_total.rev * 0.4 + D.churned_2025_only_total.rev * 0.25;
+  
+  const html = `
+    <div class="reco-block" style="border-left-color: var(--bad);">
+      <h4>1. H2 jaz (${fmt(H2gap)} RSD) — fokus narednih 60 dana</h4>
+      <ul>
+        <li><b>Pipeline maj–jun</b>: cilj zatvoriti dovoljno ponuda da Q3 dođe na 70%, Q4 na 50% pokrivenosti plana. Trenutno: Q3 = ${pct(Q.Q3.pipeline_to_plan_pct, 0)}, Q4 = ${pct(Q.Q4.pipeline_to_plan_pct, 0)}.</li>
+        <li><b>3 najvažnija H2 ulaza</b>: (a) MEMBA Modul 1 — 2026/2028, (b) BLS jesenja generacija (oktobar), (c) IH korporativni ugovori za jesen.</li>
+        <li><b>Reaktivacijski sprint</b>: ${D.churned_2025_in_2024_total.count} lojalnih + ${D.churned_2025_only_total.count} skorashnjih = realan potencijal ~<b>${fmt(reactPotential)}</b> RSD.</li>
+      </ul>
+    </div>
+    <div class="reco-block" style="border-left-color: var(--warn);">
+      <h4>2. CRM higijena — selektivno čišćenje</h4>
+      <ul>
+        <li>Trenutno aktivnih CRM prilika: <b>${D.crm_clean_buckets.fresh.all_count}</b> svežih, <b>${D.crm_clean_buckets.stale_60_180.all_count}</b> za reaktivaciju, <b>${D.crm_clean_buckets.old_180_plus.all_count}</b> za čišćenje.</li>
+        <li><b>Sledeći modul: CRM Cleanup</b> — gradimo zaseban alat sa listama po prodavcu i razlozima diskvalifikacije/reaktivacije.</li>
+      </ul>
+    </div>
+    <div class="reco-block" style="border-left-color: var(--info);">
+      <h4>3. Operativni standardi za prodavce</h4>
+      <ul>
+        <li><b>Stale ponude</b>: niko ne treba da nosi više od 5 ponuda starijih od 30 dana bez follow-up-a.</li>
+        <li><b>Otvorene ponude</b>: cilj minimum 3 aktivne ponude po prodavcu za naredna 2 kvartala.</li>
+        <li><b>Cancel rate</b>: prodavci sa &gt;30% cancel rate dobijaju 1-satni review razloga.</li>
+        <li><b>Draft → Sent</b>: trenutno ${D.hero.draft_count} draft ponuda za ${fmt(D.hero.draft_amount)} RSD — pregledati i poslati klijentima.</li>
+      </ul>
+    </div>
+    <div class="reco-block" style="border-left-color: var(--good);">
+      <h4>4. Šta dobro ide</h4>
+      <ul>
+        <li><b>Q1 = 95% plana, Q2 pipeline = 92% plana</b> — H1 je u dobrom stanju.</li>
+        <li><b>Razvoj karijere (68% plana)</b> — najjača trakcija. Postojeći MEMBA i OMP ciklusi rade.</li>
+        <li><b>Repeat kupci nose ${pct(D.repeat_customers.repeat.rev / (D.repeat_customers.repeat.rev + D.repeat_customers.new.rev), 0)} prihoda 2026</b> — AM funkcija je solidna.</li>
+        <li><b>Postprodaja</b> ima najveći win rate (${pct(D.crm_by_source['Postprodaja']?.win_rate, 0)}) — dokaz potencijala reaktivacije.</li>
+      </ul>
+    </div>
+    <div class="reco-block" style="border-left-color: var(--accent);">
+      <h4>5. Sledeći moduli</h4>
+      <ul>
+        <li><b>Nedeljni puls prodavaca</b> — uputstvo + automatska analiza CRM aktivnosti, sastanaka, interakcija.</li>
+        <li><b>Mapiranje faza lidova i kontakata</b> — proširenje sistema na pre-CRM lead funnel (marketing → SDR → prodaja).</li>
+        <li><b>Kampanjski pregled</b> — analitika sajta + oglašavanje + email kampanje povezane sa CRM izvorima.</li>
+        <li><b>CRM Cleanup Module</b> — diskvalifikacija/reaktivacija stale prilika.</li>
+        <li><b>Reaktivacijski outreach plan</b> — kad budem imao kontakte, mogu da uparim svaki kupac sa odgovorajućim prodavcem.</li>
+      </ul>
+    </div>
+  `;
+  document.getElementById('final-recos').innerHTML = html;
+})();
+
+</script>
+</body>
+</html>
